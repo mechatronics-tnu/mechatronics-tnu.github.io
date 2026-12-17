@@ -446,7 +446,6 @@
     const BIN_ID = "6b232a1326847e55ce5ee9e9";
     const MASTER_KEY = "$2a$10$NS7KQOu3CwqoDKqWCTpYn.NCSzwbMgl/5SLlNK2eZIo4TrCZyvQN.";
     const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
-    const ONESIGNAL_APP_ID = "b762e8f2-1802-4a42-b55d-d10a159b88a4";
     const SUBS_STORAGE_KEY = "mte_subscribed_levels_v2";
     const SEEN_STORAGE_KEY = "mte_seen_level_signatures_v2";
 
@@ -649,8 +648,8 @@
 
     // حالة الصلاحيات (الأدمن العام أو أدمن مستوى محدد)
     let isSuperAdmin = false;
-    let adminLevelId = null;
-    let levelAdmins = {};
+    let adminLevelId = null; // لو داخل كليدر لمستوى محدد
+    let levelAdmins = {}; // { "level-0": "pass0", "level-1": "pass1" }
 
     let selectedLevelId = null;
     let selectedTermId = null;
@@ -658,32 +657,6 @@
     let headerData = { ...DEFAULT_HEADER };
     let savedBg = '';
     let tasks = [];
-
-    function initOneSignalSafe() {
-      if (!ONESIGNAL_APP_ID) return;
-      try {
-        window.OneSignalDeferred = window.OneSignalDeferred || [];
-        window.OneSignalDeferred.push(async function(OneSignal) {
-          if (window.__mteOneSignalInitialized) return;
-          window.__mteOneSignalInitialized = true;
-          await OneSignal.init({
-            appId: ONESIGNAL_APP_ID,
-          });
-        });
-        if (!document.getElementById('onesignal-v16-sdk')) {
-          const s = document.createElement('script');
-          s.id = 'onesignal-v16-sdk';
-          s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
-          s.defer = true;
-          s.onerror = function() {
-            console.warn('تعذر تحميل OneSignal SDK مؤقتاً');
-          };
-          document.head.appendChild(s);
-        }
-      } catch (err) {
-        console.warn('خطأ أثناء تهيئة OneSignal:', err);
-      }
-    }
 
     function canManageLevel(levelId) {
       return isSuperAdmin || (adminLevelId && adminLevelId === levelId);
@@ -773,26 +746,22 @@
         return [];
       }
       return rawLevels.map((lvl, idx) => {
-        const safeLvl = lvl && typeof lvl === 'object' ? lvl : {};
-        const terms = Array.isArray(safeLvl.terms) ? safeLvl.terms.map((t, tIdx) => {
-          const safeTerm = t && typeof t === 'object' ? t : {};
-          return {
-            id: safeTerm.id || `term-${tIdx + 1}-${idx}`,
-            name: safeTerm.name || `الترم ${tIdx + 1}`,
-            courses: Array.isArray(safeTerm.courses) ? safeTerm.courses.filter(Boolean) : []
-          };
-        }) : [];
+        const terms = Array.isArray(lvl.terms) ? lvl.terms.map((t, tIdx) => ({
+          id: t.id || `term-${tIdx + 1}-${idx}`,
+          name: t.name || `الترم ${tIdx + 1}`,
+          courses: Array.isArray(t.courses) ? t.courses : []
+        })) : [];
         let notices = [];
-        if (Array.isArray(safeLvl.notices)) {
-          notices = safeLvl.notices.filter(Boolean);
-        } else if (safeLvl.notice) {
-          notices = [{ text: safeLvl.notice, date: "" }];
+        if (Array.isArray(lvl.notices)) {
+          notices = lvl.notices;
+        } else if (lvl.notice) {
+          notices = [{ text: lvl.notice, date: "" }];
         }
         return {
-          id: safeLvl.id || `level-${idx}`,
-          name: safeLvl.name || `المستوى ${idx}`,
-          subtitle: safeLvl.subtitle || "",
-          hidden: Boolean(safeLvl.hidden),
+          id: lvl.id || `level-${idx}`,
+          name: lvl.name || `المستوى ${idx}`,
+          subtitle: lvl.subtitle || "",
+          hidden: Boolean(lvl.hidden),
           notices,
           terms
         };
@@ -800,17 +769,16 @@
     }
 
     function getLevelSignature(lvl) {
-      const safeTerms = Array.isArray(lvl && lvl.terms) ? lvl.terms : [];
       return JSON.stringify({
-        terms: safeTerms.map(t => ({
+        terms: lvl.terms.map(t => ({
           name: t.name,
-          courses: (Array.isArray(t.courses) ? t.courses : []).map(c => ({
+          courses: t.courses.map(c => ({
             name: c.name,
             code: c.code,
-            buttons: (Array.isArray(c.buttons) ? c.buttons : []).map(b => `${b.label}|${b.url}`)
+            buttons: c.buttons.map(b => `${b.label}|${b.url}`)
           }))
         })),
-        notices: Array.isArray(lvl && lvl.notices) ? lvl.notices : []
+        notices: lvl.notices || []
       });
     }
 
@@ -1221,7 +1189,7 @@
         });
         if (!res.ok) throw new Error("فشل الاتصال بالسحابة");
         const data = await res.json();
-        const record = data && data.record && typeof data.record === 'object' ? data.record : {};
+        const record = data.record || {};
 
         if (Array.isArray(record.levels)) {
           hierarchy = normalizeHierarchy(record.levels);
@@ -1236,7 +1204,7 @@
         };
 
         savedBg = record.bg || '';
-        tasks = Array.isArray(record.tasks) ? record.tasks.filter(Boolean) : [];
+        tasks = Array.isArray(record.tasks) ? record.tasks : [];
         levelAdmins = (record.levelAdmins && typeof record.levelAdmins === 'object') ? record.levelAdmins : {};
 
         applyHeader();
@@ -1328,7 +1296,7 @@
 
     function getCurrentTerm() {
       const lvl = getCurrentLevel();
-      if (!lvl || !Array.isArray(lvl.terms)) return null;
+      if (!lvl) return null;
       return lvl.terms.find(t => t.id === selectedTermId) || null;
     }
 
@@ -1630,7 +1598,6 @@
       const searchContainer = document.getElementById('searchContainer');
       const currentLevel = getCurrentLevel();
       const currentTerm = getCurrentTerm();
-      if (!grid) return;
 
       grid.innerHTML = '';
 
@@ -1657,7 +1624,6 @@
         const seen = getSeenSignatures();
 
         visibleLevels.forEach(lvl => {
-          const safeTerms = Array.isArray(lvl.terms) ? lvl.terms : [];
           const isSub = subs.includes(lvl.id);
           const hasUnseenLevelUpdate = isSub && seen[lvl.id] && seen[lvl.id] !== getLevelSignature(lvl);
           const noticesCount = Array.isArray(lvl.notices) ? lvl.notices.length : 0;
@@ -1672,7 +1638,7 @@
               <div class="flex items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
-                    ${safeTerms.length} ترم
+                    ${lvl.terms.length} ترم
                   </span>
                   ${isMyLedLevel ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">مستواك</span>` : ''}
                   ${isHiddenLvl ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">مخفي عن الطلاب</span>` : ''}
@@ -1713,9 +1679,8 @@
       if (!currentTerm) {
         searchContainer.classList.add('hidden');
         grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
-        const safeTerms = Array.isArray(currentLevel.terms) ? currentLevel.terms : [];
 
-        if (safeTerms.length === 0) {
+        if (currentLevel.terms.length === 0) {
           grid.innerHTML = `
             <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800 space-y-2">
               <p class="font-extrabold text-base text-slate-700 dark:text-slate-200">لا توجد ترمات في ${currentLevel.name} حالياً</p>
@@ -1725,8 +1690,7 @@
           return;
         }
 
-        safeTerms.forEach(term => {
-          const safeCourses = Array.isArray(term.courses) ? term.courses : [];
+        currentLevel.terms.forEach(term => {
           const card = document.createElement('div');
           card.onclick = () => selectTerm(term.id);
           card.className = "cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-4 group";
@@ -1749,7 +1713,7 @@
             </div>
             <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
               <span>عدد المواد في الترم</span>
-              <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${safeCourses.length}</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${term.courses.length}</span>
             </div>
           `;
           grid.appendChild(card);
@@ -1761,10 +1725,9 @@
       searchContainer.classList.remove('hidden');
       grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
       const query = (document.getElementById('searchInput').value || '').toLowerCase();
-      const safeCourses = Array.isArray(currentTerm.courses) ? currentTerm.courses : [];
 
-      const filtered = safeCourses.filter(c =>
-        (c.name || '').toLowerCase().includes(query) || (c.code || '').toLowerCase().includes(query)
+      const filtered = currentTerm.courses.filter(c =>
+        c.name.toLowerCase().includes(query) || c.code.toLowerCase().includes(query)
       );
 
       if (filtered.length === 0) {
@@ -1778,12 +1741,11 @@
       }
 
       filtered.forEach(course => {
-        const safeButtons = Array.isArray(course.buttons) ? course.buttons : [];
         const coverStyle = course.coverImg
           ? `background-image: linear-gradient(to top, rgba(15,23,42,0.92), rgba(15,23,42,0.45)), url('${course.coverImg}');`
           : `background: linear-gradient(135deg, #1e3a8a, #0f172a);`;
 
-        const buttonsHtml = safeButtons.map((btn, idx) => `
+        const buttonsHtml = course.buttons.map((btn, idx) => `
           <div class="flex items-center gap-1.5">
             <a href="${btn.url}" target="_blank" rel="noopener noreferrer"
                class="flex-1 flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 font-semibold text-sm transition">
@@ -1871,7 +1833,7 @@
       const lvlId = document.getElementById('modalLevelSelect').value;
       const lvl = hierarchy.find(l => l.id === lvlId) || hierarchy[0];
       const termSelect = document.getElementById('modalTermSelect');
-      if (!lvl || !Array.isArray(lvl.terms) || !lvl.terms.length) {
+      if (!lvl || !lvl.terms.length) {
         termSelect.innerHTML = '<option value="">لا يوجد ترمات</option>';
         return;
       }
@@ -1927,7 +1889,7 @@
       if (!name) return alert('اكتب اسم المادة الأول');
 
       const lvl = hierarchy.find(l => l.id === lvlId);
-      const term = lvl && Array.isArray(lvl.terms) ? lvl.terms.find(t => t.id === termId) : null;
+      const term = lvl ? lvl.terms.find(t => t.id === termId) : null;
       if (!term) return alert('تعذر تحديد المستوى أو الترم');
 
       const buttons = firstLabel ? [{ label: firstLabel, url: firstUrl }] : [];
@@ -2031,12 +1993,7 @@
       }
     }
 
-    // رسم الواجهة فوراً لضمان عدم ظهور مربعات فارغة، ثم جلب بيانات السحابة وتهيئة OneSignal
-    applyHeader();
-    applySavedBg();
-    renderView();
     loadFromCloud();
-    initOneSignalSafe();
   </script>
 </body>
 </html>
