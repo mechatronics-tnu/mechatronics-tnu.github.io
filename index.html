@@ -76,10 +76,10 @@
       <div id="backBtnContainer"></div>
     </div>
 
-    <!-- قسم المهام والتسليمات الحالية -->
+    <!-- قسم المهام والتسليمات (يظهر داخل المستوى فقط) -->
     <section id="tasksSection" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="font-extrabold text-base text-slate-800 dark:text-slate-100">📌 المهام والتسليمات الحالية</h2>
+        <h2 id="tasksSectionTitle" class="font-extrabold text-base text-slate-800 dark:text-slate-100">📌 المهام والتسليمات الحالية</h2>
         <span id="tasksCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400"></span>
       </div>
       <div id="tasksList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -89,14 +89,14 @@
     <section id="adminToolbar" class="hidden bg-amber-50 dark:bg-amber-950/40 border-2 border-dashed border-amber-400 dark:border-amber-600 rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم admin</h2>
+          <h2 id="adminPanelTitle" class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم admin</h2>
           <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">إضافة وتعديل وحذف وإخفاء المستويات والمهام ورفع صور مباشرة وإرسال إشعارات.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 shadow transition">
             ✅ إضافة مهمة
           </button>
-          <button onclick="openAddLevelModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow transition">
+          <button id="btnAddLevel" onclick="openAddLevelModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow transition">
             + إضافة مستوى
           </button>
           <button onclick="openAddTermModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 shadow transition">
@@ -108,13 +108,16 @@
           <button onclick="openBroadcastModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700 shadow transition">
             🔔 إرسال إشعار مستوى
           </button>
-          <button onclick="openHeaderModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">
+          <button id="btnManageAdmins" onclick="openLevelAdminsModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-sm font-bold hover:bg-purple-700 shadow transition">
+            🔑 أدمن المستويات
+          </button>
+          <button id="btnHeaderSettings" onclick="openHeaderModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">
             ✏️ العنوان والشعار
           </button>
-          <button onclick="openBgModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">
+          <button id="btnBgSettings" onclick="openBgModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">
             🖼️ الخلفية
           </button>
-          <button onclick="loadBylawData()" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 shadow transition">
+          <button id="btnLoadBylaw" onclick="loadBylawData()" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 shadow transition">
             📚 تحميل اللائحة
           </button>
         </div>
@@ -131,6 +134,21 @@
     <div id="viewGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
   </main>
 
+  <!-- نافذة إدارة باسووردات أدمن المستويات (للأدمن العام فقط) -->
+  <div id="levelAdminsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
+      <div>
+        <h3 class="font-extrabold text-lg">إدارة أدمن المستويات (الليدرز)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">عيّن باسوورد خاص لكل مستوى. لو سبت الخانة فاضية هيتشال الباسوورد بتاع المستوى ده.</p>
+      </div>
+      <div id="levelAdminsList" class="space-y-3 text-sm"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('levelAdminsModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveLevelAdmins()" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-bold">حفظ الباسووردات</button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة إضافة وتعديل مهمة -->
   <div id="taskModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
@@ -142,7 +160,7 @@
           <input id="taskTitleInput" type="text" placeholder="مثال: تسليم شيت حرارية 5" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
-          <label class="block font-bold mb-1">المستوى</label>
+          <label class="block font-bold mb-1">المستوى (المهمة تظهر جوه المستوى ده فقط)</label>
           <select id="taskLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
         </div>
         <div>
@@ -628,6 +646,67 @@
       ];
     }
 
+    // حالة الصلاحيات (الأدمن العام أو أدمن مستوى محدد)
+    let isSuperAdmin = false;
+    let adminLevelId = null; // لو داخل كليدر لمستوى محدد
+    let levelAdmins = {}; // { "level-0": "pass0", "level-1": "pass1" }
+
+    let selectedLevelId = null;
+    let selectedTermId = null;
+    let hierarchy = createBylawHierarchy();
+    let headerData = { ...DEFAULT_HEADER };
+    let savedBg = '';
+    let tasks = [];
+
+    function canManageLevel(levelId) {
+      return isSuperAdmin || (adminLevelId && adminLevelId === levelId);
+    }
+
+    function isAnyAdmin() {
+      return isSuperAdmin || Boolean(adminLevelId);
+    }
+
+    function getAdminManagedLevelName() {
+      if (!adminLevelId) return '';
+      const lvl = hierarchy.find(l => l.id === adminLevelId);
+      return lvl ? lvl.name : adminLevelId;
+    }
+
+    function updateAdminToolbarUI() {
+      const btn = document.getElementById('adminToggleBtn');
+      const toolbar = document.getElementById('adminToolbar');
+      const title = document.getElementById('adminPanelTitle');
+
+      const superOnlyIds = ['btnAddLevel', 'btnManageAdmins', 'btnHeaderSettings', 'btnBgSettings', 'btnLoadBylaw'];
+
+      if (!isAnyAdmin()) {
+        btn.textContent = 'admin';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-sm font-bold hover:bg-amber-500/25 transition';
+        toolbar.classList.add('hidden');
+        return;
+      }
+
+      toolbar.classList.remove('hidden');
+      if (isSuperAdmin) {
+        btn.textContent = 'admin ✓ (عام)';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 text-white border border-amber-500 text-sm font-bold shadow transition';
+        title.textContent = 'لوحة تحكم الأدمن العام (صلاحية كاملة)';
+        superOnlyIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        });
+      } else {
+        const lvlName = getAdminManagedLevelName();
+        btn.textContent = `ليدر: ${lvlName} ✓`;
+        btn.className = 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-sm font-bold shadow transition';
+        title.textContent = `لوحة تحكم ليدر ${lvlName}`;
+        superOnlyIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+      }
+    }
+
     function mergeBylawIntoHierarchy(currentLevels) {
       const bylawLevels = createBylawHierarchy();
       const base = Array.isArray(currentLevels) ? currentLevels.map(lvl => ({
@@ -782,7 +861,7 @@
       const updatedSubscribedLevels = [];
 
       hierarchy.forEach(lvl => {
-        if (lvl.hidden && !isAdmin) return;
+        if (lvl.hidden && !canManageLevel(lvl.id)) return;
         const sig = getLevelSignature(lvl);
         if (subs.includes(lvl.id)) {
           if (seen[lvl.id] && seen[lvl.id] !== sig) {
@@ -842,6 +921,7 @@
 
     async function toggleHideLevel(event, levelId) {
       event.stopPropagation();
+      if (!isSuperAdmin) return alert('صلاحية الإخفاء والإظهار للأدمن العام فقط.');
       const lvl = hierarchy.find(l => l.id === levelId);
       if (!lvl) return;
 
@@ -861,6 +941,7 @@
       document.getElementById('noticesModalTitle').textContent = `إشعارات ${lvl.name}`;
       const listEl = document.getElementById('noticesModalList');
       const notices = Array.isArray(lvl.notices) ? lvl.notices : [];
+      const editable = canManageLevel(lvl.id);
 
       if (notices.length === 0) {
         listEl.innerHTML = `<p class="text-center text-slate-500 dark:text-slate-400 py-4">لا توجد إشعارات مرسلة لـ ${lvl.name} حتى الآن.</p>`;
@@ -871,7 +952,7 @@
               <p class="font-bold text-slate-800 dark:text-slate-100">${n.text}</p>
               ${n.date ? `<span class="text-[11px] text-slate-500 dark:text-slate-400">${n.date}</span>` : ''}
             </div>
-            ${isAdmin ? `<button type="button" onclick="deleteLevelNotice('${lvl.id}', ${idx})" class="text-xs px-2 py-1 rounded-lg bg-red-600/15 text-red-600 hover:bg-red-600 hover:text-white font-bold">حذف</button>` : ''}
+            ${editable ? `<button type="button" onclick="deleteLevelNotice('${lvl.id}', ${idx})" class="text-xs px-2 py-1 rounded-lg bg-red-600/15 text-red-600 hover:bg-red-600 hover:text-white font-bold">حذف</button>` : ''}
           </div>
         `).join('');
       }
@@ -880,6 +961,7 @@
     }
 
     async function deleteLevelNotice(levelId, idx) {
+      if (!canManageLevel(levelId)) return;
       const lvl = hierarchy.find(l => l.id === levelId);
       if (!lvl || !Array.isArray(lvl.notices)) return;
       lvl.notices.splice(idx, 1);
@@ -887,6 +969,35 @@
       renderView();
       openLevelNoticesModal({ stopPropagation: () => {} }, levelId);
       await saveData();
+    }
+
+    function openLevelAdminsModal() {
+      if (!isSuperAdmin) return alert('دي صلاحية الأدمن العام فقط.');
+      const list = document.getElementById('levelAdminsList');
+      list.innerHTML = hierarchy.map(lvl => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <label class="block font-extrabold text-slate-800 dark:text-slate-100">${lvl.name}</label>
+          <input type="text" data-level-id="${lvl.id}" value="${levelAdmins[lvl.id] || ''}"
+            placeholder="باسوورد خاص بليدر ${lvl.name}"
+            class="level-admin-pin-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-mono" />
+        </div>
+      `).join('');
+      document.getElementById('levelAdminsModal').classList.remove('hidden');
+    }
+
+    async function saveLevelAdmins() {
+      if (!isSuperAdmin) return;
+      const inputs = document.querySelectorAll('.level-admin-pin-input');
+      const next = {};
+      inputs.forEach(inp => {
+        const lid = inp.getAttribute('data-level-id');
+        const val = inp.value.trim();
+        if (val) next[lid] = val;
+      });
+      levelAdmins = next;
+      closeModal('levelAdminsModal');
+      await saveData();
+      showInAppToast("تم الحفظ ✓", "تم تحديث باسووردات أدمن المستويات بنجاح.");
     }
 
     function handleFileUpload(event, targetInputId, maxWidth = 600, quality = 0.72) {
@@ -916,14 +1027,6 @@
       reader.readAsDataURL(file);
     }
 
-    let isAdmin = false;
-    let selectedLevelId = null;
-    let selectedTermId = null;
-    let hierarchy = createBylawHierarchy();
-    let headerData = { ...DEFAULT_HEADER };
-    let savedBg = '';
-    let tasks = [];
-
     function formatRemainingDays(dueAt) {
       const diffMs = dueAt - Date.now();
       if (diffMs <= 0) return { text: "انتهى الوقت", expired: true };
@@ -933,15 +1036,21 @@
       return { text: `باقي ${days} أيام`, expired: false };
     }
 
+    // المهام تظهر جوه المستوى فقط، ولا تظهر في الصفحة الرئيسية
     function renderTasks() {
       const section = document.getElementById('tasksSection');
+      const titleEl = document.getElementById('tasksSectionTitle');
       const list = document.getElementById('tasksList');
       const badge = document.getElementById('tasksCountBadge');
       if (!section || !list || !badge) return;
 
-      const visibleTasks = selectedLevelId
-        ? tasks.filter(t => t.levelId === 'all' || t.levelId === selectedLevelId)
-        : tasks;
+      if (!selectedLevelId) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      const currentLvl = hierarchy.find(l => l.id === selectedLevelId);
+      const visibleTasks = tasks.filter(t => t.levelId === selectedLevelId);
 
       if (visibleTasks.length === 0) {
         section.classList.add('hidden');
@@ -949,26 +1058,24 @@
       }
 
       section.classList.remove('hidden');
+      titleEl.textContent = `📌 مهام وتسليمات ${currentLvl ? currentLvl.name : 'المستوى'}`;
       badge.textContent = `${visibleTasks.length} مهام`;
+
+      const editable = canManageLevel(selectedLevelId);
 
       list.innerHTML = visibleTasks.map(t => {
         const rem = formatRemainingDays(t.dueAt);
-        const lvlName = t.levelId === 'all'
-          ? 'كل المستويات'
-          : ((hierarchy.find(l => l.id === t.levelId) || {}).name || 'مستوى');
-
         return `
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border ${rem.expired ? 'border-slate-300 dark:border-slate-700 opacity-70' : 'border-rose-200 dark:border-rose-900/50'} flex items-start justify-between gap-3">
             <div class="space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md bg-blue-600/15 text-blue-700 dark:text-blue-300 text-[11px] font-extrabold">${lvlName}</span>
                 <span class="px-2 py-0.5 rounded-md ${rem.expired ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300' : 'bg-rose-500/15 text-rose-600 dark:text-rose-300'} text-[11px] font-extrabold">
                   ${rem.text} (${t.days} أيام)
                 </span>
               </div>
               <p class="font-bold text-sm text-slate-800 dark:text-slate-100">${t.title}</p>
             </div>
-            ${isAdmin ? `
+            ${editable ? `
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" onclick="openTaskModal('${t.id}')" class="px-2 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-bold transition">✏️</button>
                 <button type="button" onclick="deleteTask('${t.id}')" class="px-2 py-1 rounded-lg bg-red-600/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-bold transition">🗑️</button>
@@ -981,22 +1088,27 @@
 
     function openTaskModal(taskId = '') {
       const select = document.getElementById('taskLevelSelect');
-      select.innerHTML = `<option value="all">كل المستويات</option>` +
-        hierarchy.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      const allowedLevels = isSuperAdmin
+        ? hierarchy
+        : hierarchy.filter(l => l.id === adminLevelId);
+
+      if (allowedLevels.length === 0) return alert('لا يوجد مستوى متاح لإضافة مهمة.');
+
+      select.innerHTML = allowedLevels.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
 
       if (taskId) {
         const t = tasks.find(item => item.id === taskId);
-        if (!t) return;
+        if (!t || !canManageLevel(t.levelId)) return;
         document.getElementById('taskModalTitle').textContent = 'تعديل المهمة';
         document.getElementById('editTaskId').value = t.id;
         document.getElementById('taskTitleInput').value = t.title;
-        select.value = t.levelId || 'all';
+        select.value = t.levelId;
         document.getElementById('taskDaysInput').value = t.days || 1;
       } else {
         document.getElementById('taskModalTitle').textContent = 'إضافة مهمة جديدة';
         document.getElementById('editTaskId').value = '';
         document.getElementById('taskTitleInput').value = '';
-        select.value = selectedLevelId || 'all';
+        select.value = isSuperAdmin ? (selectedLevelId || allowedLevels[0].id) : adminLevelId;
         document.getElementById('taskDaysInput').value = 3;
       }
       document.getElementById('taskModal').classList.remove('hidden');
@@ -1008,6 +1120,7 @@
       const levelId = document.getElementById('taskLevelSelect').value;
       const days = Math.max(1, parseInt(document.getElementById('taskDaysInput').value, 10) || 1);
 
+      if (!canManageLevel(levelId)) return alert('ليس لديك صلاحية لهذا المستوى.');
       if (!title) return alert('اكتب عنوان المهمة الأول');
 
       const dueAt = Date.now() + days * 24 * 60 * 60 * 1000;
@@ -1021,14 +1134,17 @@
         tasks.unshift({ id: `task-${Date.now()}`, title, levelId, days, dueAt });
       }
 
-      renderTasks();
+      selectedLevelId = levelId;
+      renderView();
       closeModal('taskModal');
       await saveData();
     }
 
     async function deleteTask(taskId) {
+      const t = tasks.find(item => item.id === taskId);
+      if (!t || !canManageLevel(t.levelId)) return;
       if (!confirm('متأكد إنك عايز تمسح المهمة دي؟')) return;
-      tasks = tasks.filter(t => t.id !== taskId);
+      tasks = tasks.filter(item => item.id !== taskId);
       renderTasks();
       await saveData();
     }
@@ -1089,6 +1205,7 @@
 
         savedBg = record.bg || '';
         tasks = Array.isArray(record.tasks) ? record.tasks : [];
+        levelAdmins = (record.levelAdmins && typeof record.levelAdmins === 'object') ? record.levelAdmins : {};
 
         applyHeader();
         applySavedBg();
@@ -1117,7 +1234,8 @@
             levels: hierarchy,
             header: headerData,
             bg: savedBg,
-            tasks: tasks
+            tasks: tasks,
+            levelAdmins: levelAdmins
           })
         });
         if (!res.ok) throw new Error("فشل الحفظ على السحابة");
@@ -1130,6 +1248,7 @@
     }
 
     async function loadBylawData() {
+      if (!isSuperAdmin) return alert('صلاحية الأدمن العام فقط.');
       if (!confirm('هيكمّل المستويات والترمات الناقصة من اللائحة من غير ما يمسح المستوى الأول وتعديلاتك، متأكد؟')) return;
       hierarchy = mergeBylawIntoHierarchy(hierarchy);
       renderView();
@@ -1137,16 +1256,21 @@
     }
 
     function openBroadcastModal() {
-      if (hierarchy.length === 0) return alert('أضف مستوى أولاً');
+      const allowedLevels = isSuperAdmin
+        ? hierarchy
+        : hierarchy.filter(l => l.id === adminLevelId);
+
+      if (allowedLevels.length === 0) return alert('أضف مستوى أولاً');
       const select = document.getElementById('broadcastLevelSelect');
-      select.innerHTML = hierarchy.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-      select.value = selectedLevelId || hierarchy[0].id;
+      select.innerHTML = allowedLevels.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      select.value = isSuperAdmin ? (selectedLevelId || allowedLevels[0].id) : adminLevelId;
       document.getElementById('broadcastMessageInput').value = '';
       document.getElementById('broadcastModal').classList.remove('hidden');
     }
 
     async function sendLevelBroadcast() {
       const levelId = document.getElementById('broadcastLevelSelect').value;
+      if (!canManageLevel(levelId)) return alert('ليس لديك صلاحية لهذا المستوى.');
       const msg = document.getElementById('broadcastMessageInput').value.trim();
       if (!msg) return alert('اكتب نص الإشعار الأول');
 
@@ -1227,22 +1351,28 @@
       }
 
       const hint = document.getElementById('adminContextHint');
-      if (currentLevel && currentTerm) {
-        hint.textContent = `أنت الآن داخل: ${currentLevel.name} ← ${currentTerm.name} — أضف أو عدّل أو احذف أي مادة أو زرار وارفع صوراً مباشرة.`;
-      } else if (currentLevel) {
-        hint.textContent = `أنت الآن داخل: ${currentLevel.name} — أضف أو عدّل أو احذف أي ترم أو افتحه لاستعراض مواده.`;
-      } else {
-        hint.textContent = `أضف أو عدّل أو أخفِ أو احذف أي مستوى بالكامل أو أضف مهام أو أرسل إشعاراً لمستوى معين.`;
+      if (isSuperAdmin) {
+        if (currentLevel && currentTerm) {
+          hint.textContent = `الأدمن العام داخل: ${currentLevel.name} ← ${currentTerm.name}`;
+        } else if (currentLevel) {
+          hint.textContent = `الأدمن العام داخل: ${currentLevel.name}`;
+        } else {
+          hint.textContent = `يمكنك إدارة المستويات، وتعيين وتغيير باسووردات أدمن لكل مستوى من زرار (🔑 أدمن المستويات).`;
+        }
+      } else if (adminLevelId) {
+        hint.textContent = `صلاحياتك مخصصة لـ ${getAdminManagedLevelName()} فقط: إضافة/تعديل مهام، إشعارات، ترمات، مواد وأزرار.`;
       }
     }
 
     function openAddLevelModal() {
+      if (!isSuperAdmin) return alert('صلاحية الأدمن العام فقط.');
       document.getElementById('newLevelName').value = '';
       document.getElementById('newLevelSubtitle').value = '';
       document.getElementById('addLevelModal').classList.remove('hidden');
     }
 
     async function saveNewLevel() {
+      if (!isSuperAdmin) return;
       const name = document.getElementById('newLevelName').value.trim();
       const subtitle = document.getElementById('newLevelSubtitle').value.trim();
       if (!name) return alert('اكتب اسم المستوى الأول');
@@ -1265,11 +1395,13 @@
 
     async function deleteLevel(event, levelId) {
       event.stopPropagation();
+      if (!isSuperAdmin) return alert('صلاحية الأدمن العام فقط.');
       const lvl = hierarchy.find(l => l.id === levelId);
       if (!lvl) return;
       if (!confirm(`متأكد إنك عايز تمسح "${lvl.name}" بكل الترمات والمواد اللي جواه؟`)) return;
 
       hierarchy = hierarchy.filter(l => l.id !== levelId);
+      delete levelAdmins[levelId];
       if (selectedLevelId === levelId) {
         selectedLevelId = null;
         selectedTermId = null;
@@ -1279,16 +1411,18 @@
     }
 
     function openAddTermModal() {
-      if (hierarchy.length === 0) return alert('أضف مستوى أولاً قبل إضافة ترم');
+      const allowedLevels = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId);
+      if (allowedLevels.length === 0) return alert('أضف مستوى أولاً قبل إضافة ترم');
       const select = document.getElementById('termTargetLevelSelect');
-      select.innerHTML = hierarchy.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-      select.value = selectedLevelId || hierarchy[0].id;
+      select.innerHTML = allowedLevels.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      select.value = isSuperAdmin ? (selectedLevelId || allowedLevels[0].id) : adminLevelId;
       document.getElementById('newTermName').value = '';
       document.getElementById('addTermModal').classList.remove('hidden');
     }
 
     async function saveNewTerm() {
       const levelId = document.getElementById('termTargetLevelSelect').value;
+      if (!canManageLevel(levelId)) return alert('ليس لديك صلاحية لهذا المستوى.');
       const name = document.getElementById('newTermName').value.trim();
       if (!name) return alert('اكتب اسم الترم الأول');
 
@@ -1308,6 +1442,7 @@
 
     async function deleteTerm(event, levelId, termId) {
       event.stopPropagation();
+      if (!canManageLevel(levelId)) return;
       const lvl = hierarchy.find(l => l.id === levelId);
       if (!lvl) return;
       const term = lvl.terms.find(t => t.id === termId);
@@ -1324,6 +1459,7 @@
 
     function openEditLevelModal(event, levelId) {
       event.stopPropagation();
+      if (!isSuperAdmin) return alert('صلاحية الأدمن العام فقط.');
       const lvl = hierarchy.find(l => l.id === levelId);
       if (!lvl) return;
 
@@ -1339,6 +1475,7 @@
 
     function openEditTermModal(event, levelId, termId) {
       event.stopPropagation();
+      if (!canManageLevel(levelId)) return;
       const lvl = hierarchy.find(l => l.id === levelId);
       const term = lvl ? lvl.terms.find(t => t.id === termId) : null;
       if (!term) return;
@@ -1360,12 +1497,14 @@
       const newName = document.getElementById('editNodeName').value.trim();
       const newSubtitle = document.getElementById('editNodeSubtitle').value.trim();
 
+      if (!canManageLevel(levelId)) return;
       if (!newName) return alert('اكتب الاسم الأول');
 
       const lvl = hierarchy.find(l => l.id === levelId);
       if (!lvl) return;
 
       if (type === 'level') {
+        if (!isSuperAdmin) return;
         lvl.name = newName;
         lvl.subtitle = newSubtitle;
       } else if (type === 'term') {
@@ -1379,8 +1518,9 @@
     }
 
     function openEditCourseModal(courseId) {
+      const currentLevel = getCurrentLevel();
       const currentTerm = getCurrentTerm();
-      if (!currentTerm) return;
+      if (!currentLevel || !currentTerm || !canManageLevel(currentLevel.id)) return;
       const course = currentTerm.courses.find(c => c.id === courseId);
       if (!course) return;
 
@@ -1393,8 +1533,9 @@
     }
 
     async function saveCourseEdit() {
+      const currentLevel = getCurrentLevel();
       const currentTerm = getCurrentTerm();
-      if (!currentTerm) return;
+      if (!currentLevel || !currentTerm || !canManageLevel(currentLevel.id)) return;
       const courseId = Number(document.getElementById('editCourseId').value);
       const course = currentTerm.courses.find(c => c.id === courseId);
       if (!course) return;
@@ -1415,8 +1556,9 @@
     }
 
     function openEditButtonModal(courseId, btnIdx) {
+      const currentLevel = getCurrentLevel();
       const currentTerm = getCurrentTerm();
-      if (!currentTerm) return;
+      if (!currentLevel || !currentTerm || !canManageLevel(currentLevel.id)) return;
       const course = currentTerm.courses.find(c => c.id === courseId);
       if (!course || !course.buttons[btnIdx]) return;
 
@@ -1429,8 +1571,9 @@
     }
 
     async function saveButtonEdit() {
+      const currentLevel = getCurrentLevel();
       const currentTerm = getCurrentTerm();
-      if (!currentTerm) return;
+      if (!currentLevel || !currentTerm || !canManageLevel(currentLevel.id)) return;
       const courseId = Number(document.getElementById('editBtnCourseId').value);
       const btnIdx = Number(document.getElementById('editBtnIndex').value);
       const course = currentTerm.courses.find(c => c.id === courseId);
@@ -1463,7 +1606,9 @@
         searchContainer.classList.add('hidden');
         grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5";
 
-        const visibleLevels = isAdmin ? hierarchy : hierarchy.filter(lvl => !lvl.hidden);
+        const visibleLevels = isSuperAdmin
+          ? hierarchy
+          : hierarchy.filter(lvl => !lvl.hidden || lvl.id === adminLevelId);
 
         if (visibleLevels.length === 0) {
           grid.innerHTML = `
@@ -1483,10 +1628,11 @@
           const hasUnseenLevelUpdate = isSub && seen[lvl.id] && seen[lvl.id] !== getLevelSignature(lvl);
           const noticesCount = Array.isArray(lvl.notices) ? lvl.notices.length : 0;
           const isHiddenLvl = Boolean(lvl.hidden);
+          const isMyLedLevel = adminLevelId === lvl.id;
 
           const card = document.createElement('div');
           card.onclick = () => selectLevel(lvl.id);
-          card.className = `cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-5 shadow-md border ${isHiddenLvl ? 'border-dashed border-amber-500/70 opacity-75' : 'border-slate-200 dark:border-slate-800'} transition flex flex-col justify-between gap-4 group`;
+          card.className = `cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-5 shadow-md border ${isHiddenLvl ? 'border-dashed border-amber-500/70 opacity-75' : isMyLedLevel ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-200 dark:border-slate-800'} transition flex flex-col justify-between gap-4 group`;
           card.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
@@ -1494,11 +1640,12 @@
                   <span class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
                     ${lvl.terms.length} ترم
                   </span>
+                  ${isMyLedLevel ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">مستواك</span>` : ''}
                   ${isHiddenLvl ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">مخفي عن الطلاب</span>` : ''}
                   ${hasUnseenLevelUpdate ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-slate-950"></span>جديد</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1">
-                  ${isAdmin ? `
+                  ${isSuperAdmin ? `
                     <button type="button" onclick="toggleHideLevel(event, '${lvl.id}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500 hover:text-slate-950 text-xs font-extrabold transition">${isHiddenLvl ? 'إظهار' : 'إخفاء'}</button>
                     <button type="button" onclick="openEditLevelModal(event, '${lvl.id}')" class="px-2 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️</button>
                     <button type="button" onclick="deleteLevel(event, '${lvl.id}')" class="px-2 py-1 rounded-lg bg-red-600/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-extrabold transition">🗑️</button>
@@ -1526,6 +1673,8 @@
         return;
       }
 
+      const editable = canManageLevel(currentLevel.id);
+
       // 2. عرض الترمات داخل المستوى المختار
       if (!currentTerm) {
         searchContainer.classList.add('hidden');
@@ -1552,7 +1701,7 @@
                   ${currentLevel.name}
                 </span>
                 <div class="flex items-center gap-1.5">
-                  ${isAdmin ? `
+                  ${editable ? `
                     <button type="button" onclick="openEditTermModal(event, '${currentLevel.id}', '${term.id}')" class="px-2 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️</button>
                     <button type="button" onclick="deleteTerm(event, '${currentLevel.id}', '${term.id}')" class="px-2 py-1 rounded-lg bg-red-600/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-extrabold transition">🗑️</button>
                   ` : ''}
@@ -1603,7 +1752,7 @@
               <span>${btn.label}</span>
               <span class="text-xs opacity-75">↗</span>
             </a>
-            ${isAdmin ? `
+            ${editable ? `
               <button type="button" onclick="openEditButtonModal(${course.id}, ${idx})" title="تعديل الزرار" class="px-2.5 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-bold transition">✏️</button>
               <button type="button" onclick="deleteButton(${course.id}, ${idx})" title="حذف الزرار" class="px-2.5 py-2.5 rounded-xl bg-red-500/15 text-red-600 hover:bg-red-600 hover:text-white text-xs font-bold transition">✕</button>
             ` : ''}
@@ -1621,7 +1770,7 @@
                 </span>
                 <h3 class="font-extrabold text-lg leading-snug">${course.name}</h3>
               </div>
-              ${isAdmin ? `
+              ${editable ? `
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" onclick="openEditCourseModal(${course.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">✏️ تعديل</button>
                   <button type="button" onclick="deleteCourse(${course.id})" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700">حذف</button>
@@ -1634,7 +1783,7 @@
             <div class="space-y-2">
               ${buttonsHtml}
             </div>
-            ${isAdmin ? `
+            ${editable ? `
               <button type="button" onclick="openAddButtonModal(${course.id})"
                 class="w-full mt-3 py-2 rounded-xl border-2 border-dashed border-blue-400 dark:border-blue-600 text-blue-600 dark:text-blue-400 text-xs font-extrabold hover:bg-blue-50 dark:hover:bg-blue-950/40 transition">
                 + إضافة زرار تقسيمة للمادة دي
@@ -1647,6 +1796,7 @@
     }
 
     function openHeaderModal() {
+      if (!isSuperAdmin) return alert('صلاحية الأدمن العام فقط.');
       document.getElementById('editSiteTitle').value = headerData.title || "";
       document.getElementById('editSiteLogoFile').value = "";
       document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || "";
@@ -1655,6 +1805,7 @@
     }
 
     async function saveHeaderSettings() {
+      if (!isSuperAdmin) return;
       const newTitle = document.getElementById('editSiteTitle').value.trim();
       const newLogoUrl = document.getElementById('editSiteLogoUrl').value.trim();
       const newBadge = document.getElementById('editSiteBadge').value.trim();
@@ -1671,9 +1822,10 @@
     }
 
     function populateLevelSelect() {
+      const allowedLevels = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId);
       const lvlSelect = document.getElementById('modalLevelSelect');
-      lvlSelect.innerHTML = hierarchy.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-      lvlSelect.value = selectedLevelId || (hierarchy[0] && hierarchy[0].id) || '';
+      lvlSelect.innerHTML = allowedLevels.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      lvlSelect.value = isSuperAdmin ? (selectedLevelId || (allowedLevels[0] && allowedLevels[0].id) || '') : adminLevelId;
       populateTermSelect();
     }
 
@@ -1692,18 +1844,21 @@
     }
 
     function openAddCourseModal() {
-      if (hierarchy.length === 0) return alert('أضف مستوى أولاً');
+      const allowedLevels = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId);
+      if (allowedLevels.length === 0) return alert('أضف مستوى أولاً');
       populateLevelSelect();
       document.getElementById('newCourseFile').value = '';
       document.getElementById('addCourseModal').classList.remove('hidden');
     }
 
     function openBgModal() {
+      if (!isSuperAdmin) return alert('صلاحية الأدمن العام فقط.');
       document.getElementById('customBgFile').value = '';
       document.getElementById('bgModal').classList.remove('hidden');
     }
 
     async function setSiteBg(url) {
+      if (!isSuperAdmin) return;
       savedBg = (url || '').trim();
       applySavedBg();
       await saveData();
@@ -1711,6 +1866,8 @@
     }
 
     function openAddButtonModal(courseId) {
+      const currentLevel = getCurrentLevel();
+      if (!currentLevel || !canManageLevel(currentLevel.id)) return;
       document.getElementById('targetCourseId').value = courseId;
       document.getElementById('addButtonModal').classList.remove('hidden');
     }
@@ -1721,6 +1878,7 @@
 
     async function saveNewCourse() {
       const lvlId = document.getElementById('modalLevelSelect').value;
+      if (!canManageLevel(lvlId)) return alert('ليس لديك صلاحية لهذا المستوى.');
       const termId = document.getElementById('modalTermSelect').value;
       const name = document.getElementById('newCourseName').value.trim();
       const code = document.getElementById('newCourseCode').value.trim() || 'NEW';
@@ -1751,8 +1909,9 @@
     }
 
     async function saveNewButton() {
+      const currentLevel = getCurrentLevel();
       const currentTerm = getCurrentTerm();
-      if (!currentTerm) return;
+      if (!currentLevel || !currentTerm || !canManageLevel(currentLevel.id)) return;
 
       const courseId = Number(document.getElementById('targetCourseId').value);
       const label = document.getElementById('newBtnLabel').value.trim();
@@ -1772,8 +1931,9 @@
     }
 
     async function deleteCourse(id) {
+      const currentLevel = getCurrentLevel();
       const currentTerm = getCurrentTerm();
-      if (!currentTerm) return;
+      if (!currentLevel || !currentTerm || !canManageLevel(currentLevel.id)) return;
       if (!confirm('متأكد إنك عايز تمسح المادة دي من الترم؟')) return;
 
       currentTerm.courses = currentTerm.courses.filter(c => c.id !== id);
@@ -1782,8 +1942,9 @@
     }
 
     async function deleteButton(courseId, btnIdx) {
+      const currentLevel = getCurrentLevel();
       const currentTerm = getCurrentTerm();
-      if (!currentTerm) return;
+      if (!currentLevel || !currentTerm || !canManageLevel(currentLevel.id)) return;
 
       const course = currentTerm.courses.find(c => c.id === courseId);
       if (course) {
@@ -1798,28 +1959,35 @@
     }
 
     function toggleAdminMode() {
-      const btn = document.getElementById('adminToggleBtn');
-      const toolbar = document.getElementById('adminToolbar');
-
-      if (isAdmin) {
-        isAdmin = false;
-        btn.textContent = 'admin';
-        btn.classList.replace('bg-amber-500', 'bg-amber-500/15');
-        btn.classList.replace('text-white', 'text-amber-700');
-        toolbar.classList.add('hidden');
+      if (isAnyAdmin()) {
+        isSuperAdmin = false;
+        adminLevelId = null;
+        updateAdminToolbarUI();
         renderView();
         return;
       }
 
-      const entered = prompt("أدخل باسوورد admin:");
+      const entered = prompt("أدخل باسوورد الأدمن العام أو باسوورد ليدر المستوى:");
       if (entered === null) return;
+
       if (entered === ADMIN_PIN) {
-        isAdmin = true;
-        btn.textContent = 'admin ✓';
-        btn.classList.replace('bg-amber-500/15', 'bg-amber-500');
-        btn.classList.replace('text-amber-700', 'text-white');
-        toolbar.classList.remove('hidden');
+        isSuperAdmin = true;
+        adminLevelId = null;
+        updateAdminToolbarUI();
         renderView();
+        return;
+      }
+
+      // فحص باسووردات ليدرز المستويات
+      const matchedLevelId = Object.keys(levelAdmins).find(lid => levelAdmins[lid] && levelAdmins[lid] === entered);
+      if (matchedLevelId) {
+        isSuperAdmin = false;
+        adminLevelId = matchedLevelId;
+        selectedLevelId = matchedLevelId;
+        selectedTermId = null;
+        updateAdminToolbarUI();
+        renderView();
+        showInAppToast("تم الدخول كليدر", `أنت الآن تدير ${getAdminManagedLevelName()} فقط.`);
       } else {
         alert("الباسوورد غلط!");
       }
