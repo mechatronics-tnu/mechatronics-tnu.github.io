@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>قسم ميكاترونيكس</title>
+  <link rel="icon" type="image/jpeg" href="./logo.png.jpg" />
+  <link rel="apple-touch-icon" href="./logo.png.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -44,7 +46,7 @@
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div id="siteBadge" class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700">
-          <img src="./logo.png" alt="قسم ميكاترونيكس" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'font-extrabold text-blue-600 text-lg\'>م</span>';" />
+          <img src="./logo.png.jpg" alt="قسم ميكاترونيكس" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'font-extrabold text-blue-600 text-lg\'>م</span>';" />
         </div>
         <h1 id="siteTitle" class="font-extrabold text-xl sm:text-2xl leading-tight">قسم ميكاترونيكس</h1>
       </div>
@@ -320,7 +322,7 @@
           <label class="block font-bold mb-1">ارفع صورة الشعار من جهازك أو ضع رابطاً</label>
           <input id="editSiteLogoFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'editSiteLogoUrl', 240, 0.8)"
             class="w-full text-xs file:mr-0 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 mb-2" />
-          <input id="editSiteLogoUrl" type="text" placeholder="./logo.png أو https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <input id="editSiteLogoUrl" type="text" placeholder="./logo.png.jpg أو https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
         <div>
           <label class="block font-bold mb-1">حرف أو رمز احتياطي (لو مفيش صورة)</label>
@@ -439,7 +441,7 @@
     const DEFAULT_HEADER = {
       title: "قسم ميكاترونيكس",
       badge: "م",
-      logoUrl: "./logo.png"
+      logoUrl: "./logo.png.jpg"
     };
 
     function makeCourse(id, name, code, coverImg) {
@@ -1827,4 +1829,3 @@
   </script>
 </body>
 </html>
-```[cite: 5]
