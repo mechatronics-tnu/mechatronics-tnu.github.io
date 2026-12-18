@@ -20,16 +20,9 @@
   </script>
   <style>
     body { font-family: 'Cairo', sans-serif; }
-    .bg-overlay { transition: background-image 0.4s ease; }
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
-
-  <!-- عداد الزوار (قابل للسحب للأدمن العام فقط ويُحفظ مكانه على JSONBin) -->
-  <div id="viewsBadge"
-    class="hidden fixed z-40 px-3 py-1.5 rounded-xl bg-slate-900/90 text-slate-100 border border-slate-700 text-xs font-extrabold shadow-lg backdrop-blur-sm select-none">
-    <span id="viewsCountText">0</span>
-  </div>
 
   <!-- نافذة الفولدرات الفرعية داخل الزرار المجمّع -->
   <div id="subFoldersModal" onclick="closeModal('subFoldersModal')" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -486,7 +479,7 @@
     const THEME_STORAGE_KEY = "mte_theme_mode_v1";
     const POPUP_SEEN_KEY = "mte_seen_popups_v1";
     const CACHE_KEY = "mte_cached_levels_v1";
-    const VISIT_SESSION_KEY = "mte_visit_counted_v1";
+    const BG_CACHE_KEY = "mte_cached_bg_v1";
 
     const IMG_ELEC = "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80";
     const DEFAULT_HEADER = { title: "قسم ميكاترونيكس", badge: "م", logoUrl: "./logo.png.jpg" };
@@ -663,8 +656,7 @@
 
     let isSuperAdmin = false, adminLevelId = null, levelAdmins = {};
     let selectedLevelId = null, selectedTermId = null, hierarchy = [], isInitialLoading = true;
-    let headerData = { ...DEFAULT_HEADER }, savedBg = '', tasks = [], homeNotice = null, footerNote = '', activePopupKey = null;
-    let viewsConfig = { enabled: true, count: 0, x: 90, y: 92 };
+    let headerData = { ...DEFAULT_HEADER }, savedBg = localStorage.getItem(BG_CACHE_KEY) || '', tasks = [], homeNotice = null, footerNote = '', activePopupKey = null;
 
     function initTheme() { const saved = localStorage.getItem(THEME_STORAGE_KEY); document.documentElement.classList.toggle("dark", saved !== "light"); }
     function toggleDarkMode() { const isDark = document.documentElement.classList.toggle("dark"); localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light"); }
@@ -678,28 +670,6 @@
       else if (val.startsWith('linear-gradient') || val.startsWith('radial-gradient')) { bgEl.style.backgroundImage = 'none'; bgEl.style.background = val; }
       else { bgEl.style.background = 'none'; bgEl.style.backgroundImage = `url('${val}')`; }
     }
-
-    function applyViewsBadge() {
-      const badge = document.getElementById("viewsBadge"), countEl = document.getElementById("viewsCountText");
-      if (!badge || !countEl) return;
-      countEl.textContent = Number(viewsConfig.count || 0).toLocaleString("ar-EG");
-      if (!viewsConfig.enabled || isInitialLoading) return badge.classList.add("hidden");
-      badge.classList.remove("hidden");
-      badge.style.left = `${Math.min(95, Math.max(5, Number(viewsConfig.x) || 90))}%`;
-      badge.style.top = `${Math.min(95, Math.max(5, Number(viewsConfig.y) || 92))}%`;
-      badge.style.transform = "translate(-50%, -50%)";
-      badge.style.cursor = isSuperAdmin ? "grab" : "default";
-      badge.style.touchAction = isSuperAdmin ? "none" : "auto";
-    }
-    function initViewsDrag() {
-      const badge = document.getElementById("viewsBadge"); if (!badge) return;
-      let dragging = false;
-      badge.addEventListener("pointerdown", (e) => { if (!isSuperAdmin) return; dragging = true; badge.setPointerCapture(e.pointerId); badge.style.cursor = "grabbing"; });
-      badge.addEventListener("pointermove", (e) => { if (!dragging || !isSuperAdmin) return; viewsConfig.x = Number(Math.min(95, Math.max(5, (e.clientX / window.innerWidth) * 100)).toFixed(1)); viewsConfig.y = Number(Math.min(95, Math.max(5, (e.clientY / window.innerHeight) * 100)).toFixed(1)); applyViewsBadge(); });
-      const endDrag = async () => { if (!dragging) return; dragging = false; if (!isSuperAdmin) return; badge.style.cursor = "grab"; await saveData(); };
-      badge.addEventListener("pointerup", endDrag); badge.addEventListener("pointercancel", endDrag);
-    }
-    async function trackSessionVisitOnce() { if (sessionStorage.getItem(VISIT_SESSION_KEY)) return; sessionStorage.setItem(VISIT_SESSION_KEY, "1"); viewsConfig.count = Number(viewsConfig.count || 0) + 1; applyViewsBadge(); await saveData(); }
 
     function loadCachedHierarchy() {
       try { const raw = localStorage.getItem(CACHE_KEY); if (!raw) return false; const parsed = JSON.parse(raw); if (Array.isArray(parsed)) { hierarchy = normalizeHierarchy(parsed); isInitialLoading = false; return true; } } catch {}
@@ -740,11 +710,10 @@
     function updateAdminToolbarUI() {
       const btn = document.getElementById('adminToggleBtn'), toolbar = document.getElementById('adminToolbar');
       const superOnly = ['btnAddLevel', 'btnManageAdmins', 'btnHeaderSettings', 'btnFooterSettings', 'btnBgSettings', 'btnCountdownSettings', 'btnLoadBylaw'];
-      if (!isAnyAdmin()) { btn.textContent = 'admin'; toolbar.classList.add('hidden'); applyViewsBadge(); return; }
+      if (!isAnyAdmin()) { btn.textContent = 'admin'; toolbar.classList.add('hidden'); return; }
       toolbar.classList.remove('hidden');
       btn.textContent = isSuperAdmin ? 'admin ✓ (عام)' : `ليدر: ${getAdminManagedLevelName()} ✓`;
       superOnly.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !isSuperAdmin); });
-      applyViewsBadge();
     }
 
     async function loadFromCloud() {
@@ -756,17 +725,18 @@
         hierarchy = normalizeHierarchy(record.levels || []);
         localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
         headerData = { ...DEFAULT_HEADER, ...(record.header || {}) };
-        savedBg = record.bg || ''; tasks = Array.isArray(record.tasks) ? record.tasks : [];
+        savedBg = record.bg || '';
+        localStorage.setItem(BG_CACHE_KEY, savedBg);
+        tasks = Array.isArray(record.tasks) ? record.tasks : [];
         levelAdmins = record.levelAdmins || {}; homeNotice = record.homeNotice || null; footerNote = record.footerNote || '';
-        if (record.viewsConfig) viewsConfig = { ...viewsConfig, ...record.viewsConfig };
         if (record.countdownConfig) countdownConfig = { ...countdownConfig, ...record.countdownConfig };
         isInitialLoading = false;
-        applyHeader(); applySavedBg(); applyFooter(); applyViewsBadge(); renderView();
-        setSyncStatus("متصل بالسحابة ✓"); trackSessionVisitOnce();
+        applyHeader(); applySavedBg(); applyFooter(); renderView();
+        setSyncStatus("متصل بالسحابة ✓");
       } catch {
         if (!hierarchy.length) hierarchy = createBylawHierarchy();
         isInitialLoading = false;
-        applyHeader(); applySavedBg(); applyFooter(); applyViewsBadge(); renderView();
+        applyHeader(); applySavedBg(); applyFooter(); renderView();
         setSyncStatus("وضع محلي", true);
       }
     }
@@ -776,16 +746,17 @@
       try {
         const res = await fetch(BIN_URL, {
           method: "PUT", headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY },
-          body: JSON.stringify({ levels: hierarchy, header: headerData, bg: savedBg, tasks, levelAdmins, homeNotice, footerNote, viewsConfig, countdownConfig })
+          body: JSON.stringify({ levels: hierarchy, header: headerData, bg: savedBg, tasks, levelAdmins, homeNotice, footerNote, countdownConfig })
         });
         if (!res.ok) throw new Error();
         localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
+        localStorage.setItem(BG_CACHE_KEY, savedBg);
         setSyncStatus("تم الحفظ ✓");
       } catch { setSyncStatus("خطأ في الحفظ!", true); }
     }
 
     function openBgModal() { if (!isSuperAdmin) return alert('صلاحية الأدمن العام فقط.'); document.getElementById('bgModal').classList.remove('hidden'); }
-    async function setSiteBg(url) { if (!isSuperAdmin) return; savedBg = (url || '').trim(); applySavedBg(); closeModal('bgModal'); await saveData(); }
+    async function setSiteBg(url) { if (!isSuperAdmin) return; savedBg = (url || '').trim(); localStorage.setItem(BG_CACHE_KEY, savedBg); applySavedBg(); closeModal('bgModal'); await saveData(); }
     function handleFileUpload(event, targetInputId, maxWidth = 600, quality = 0.72) {
       const file = event.target.files && event.target.files[0]; if (!file) return;
       const reader = new FileReader();
@@ -973,8 +944,8 @@
       if (readout) readout.textContent = `${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s`;
     }, 1000);
 
-    initTheme(); initViewsDrag(); loadCachedHierarchy();
-    applyHeader(); applySavedBg(); applyFooter(); applyViewsBadge(); renderView(); loadFromCloud();
+    initTheme(); loadCachedHierarchy();
+    applyHeader(); applySavedBg(); applyFooter(); renderView(); loadFromCloud();
   </script>
 </body>
 </html>
