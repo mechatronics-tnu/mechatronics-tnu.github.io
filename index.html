@@ -31,19 +31,15 @@
     👁️ <span id="viewsCountText">0</span>
   </div>
 
-  <!-- عارض المعاينة الداخلي لملفات وفولدرات Google Drive (#list view) -->
+  <!-- عارض المعاينة الداخلي لملفات وفولدرات Google Drive (#list view - كما كان مع إظهار الاسم كاملاً) -->
   <div id="driveViewerModal" onclick="closeDriveViewer()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/95">
-        <div class="min-w-0">
-          <h3 id="driveViewerTitle" class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-100 truncate">معاينة الملفات</h3>
-          <p id="driveViewerSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-start justify-between gap-3 bg-slate-50 dark:bg-slate-900/95">
+        <div class="flex-1 min-w-[220px] bg-white/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2">
+          <h3 id="driveViewerTitle" class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-100 whitespace-normal break-words leading-snug">معاينة الملفات</h3>
+          <p id="driveViewerSubtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 whitespace-normal break-words leading-relaxed mt-0.5"></p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="cycleViewerBg()"
-                  class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold hover:bg-amber-500/30 transition">
-            🎨 خلفية: <span id="viewerBgLabel">أبيض</span>
-          </button>
           <a id="driveViewerExternalBtn" href="#" target="_blank" rel="noopener noreferrer"
              class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold hover:bg-blue-700 transition">
             فتح في Google Drive ↗
@@ -53,8 +49,8 @@
           </button>
         </div>
       </div>
-      <div id="driveViewerStage" class="relative flex-1 bg-white overflow-hidden transition-colors">
-        <div id="driveViewerLoader" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-500 pointer-events-none">
+      <div class="relative flex-1 bg-white dark:bg-slate-950 overflow-hidden">
+        <div id="driveViewerLoader" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-500 dark:text-slate-400 pointer-events-none">
           جاري تحميل المعاينة...
         </div>
         <iframe id="driveViewerFrame" src="" onload="document.getElementById('driveViewerLoader').classList.add('hidden')"
@@ -63,7 +59,7 @@
     </div>
   </div>
 
-  <!-- نافذة ملحوظة ديناميكية (تُغلق بـ OK أو بالضغط في أي مكان خارجها) -->
+  <!-- نافذة ملحوظة ديناميكية -->
   <div id="popupNoticeModal" onclick="dismissPopupNotice()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-amber-400/60 text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
@@ -79,7 +75,7 @@
     </div>
   </div>
 
-  <!-- بانر إشعار داخل الصفحة للمستوى المفعّل فقط -->
+  <!-- بانر إشعار داخل الصفحة -->
   <div id="inAppToast" class="hidden fixed bottom-4 left-4 right-4 sm:right-auto sm:w-96 z-50 bg-slate-900 dark:bg-slate-800 text-white border border-amber-400/50 rounded-2xl p-4 shadow-2xl space-y-2">
     <div class="flex items-start justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -130,13 +126,13 @@
       <div id="backBtnContainer"></div>
     </div>
 
-    <!-- قسم المهام والتسليمات (يظهر داخل المستوى فقط) -->
+    <!-- قسم المهام والتسليمات -->
     <section id="tasksSection" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h2 id="tasksSectionTitle" class="font-extrabold text-base text-slate-800 dark:text-slate-100">📌 المهام والتسليمات الحالية</h2>
         <span id="tasksCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400"></span>
       </div>
-      <div id="tasksList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="tasksList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
     <!-- لوحة أدوات الأدمن -->
@@ -147,54 +143,32 @@
           <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">إضافة وتعديل وحذف وإخفاء المستويات والمهام وملحوظة المكان والهامش السفلي.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 shadow transition">
-            ✅ إضافة مهمة
-          </button>
-          <button onclick="openNoticeEditorModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-extrabold hover:bg-amber-400 shadow transition">
-            💬 ملحوظة المكان
-          </button>
-          <button id="btnAddLevel" onclick="openAddLevelModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow transition">
-            + إضافة مستوى
-          </button>
-          <button onclick="openAddTermModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 shadow transition">
-            + إضافة ترم
-          </button>
-          <button onclick="openAddCourseModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow transition">
-            + إضافة مادة جديدة
-          </button>
-          <button onclick="openBroadcastModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700 shadow transition">
-            🔔 إرسال إشعار مستوى
-          </button>
-          <button id="btnManageAdmins" onclick="openLevelAdminsModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-sm font-bold hover:bg-purple-700 shadow transition">
-            🔑 أدمن المستويات
-          </button>
-          <button id="btnHeaderSettings" onclick="openHeaderModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">
-            ✏️ العنوان والشعار
-          </button>
-          <button id="btnFooterSettings" onclick="openFooterModal()" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-sm font-bold hover:bg-slate-600 shadow transition">
-            📄 الهامش السفلي
-          </button>
-          <button id="btnBgSettings" onclick="openBgModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">
-            🖼️ الخلفية
-          </button>
-          <button id="btnLoadBylaw" onclick="loadBylawData()" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 shadow transition">
-            📚 تحميل اللائحة
-          </button>
+          <button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 shadow transition">✅ إضافة مهمة</button>
+          <button onclick="openNoticeEditorModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-extrabold hover:bg-amber-400 shadow transition">💬 ملحوظة المكان</button>
+          <button id="btnAddLevel" onclick="openAddLevelModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow transition">+ إضافة مستوى</button>
+          <button onclick="openAddTermModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 shadow transition">+ إضافة ترم</button>
+          <button onclick="openAddCourseModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow transition">+ إضافة مادة جديدة</button>
+          <button onclick="openBroadcastModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700 shadow transition">🔔 إرسال إشعار مستوى</button>
+          <button id="btnManageAdmins" onclick="openLevelAdminsModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-sm font-bold hover:bg-purple-700 shadow transition">🔑 أدمن المستويات</button>
+          <button id="btnHeaderSettings" onclick="openHeaderModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">✏️ العنوان والشعار</button>
+          <button id="btnFooterSettings" onclick="openFooterModal()" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-sm font-bold hover:bg-slate-600 shadow transition">📄 الهامش السفلي</button>
+          <button id="btnBgSettings" onclick="openBgModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">🖼️ الخلفية</button>
+          <button id="btnLoadBylaw" onclick="loadBylawData()" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 shadow transition">📚 تحميل اللائحة</button>
         </div>
       </div>
     </section>
 
-    <!-- شريط البحث (يظهر عند عرض المواد داخل ترم) -->
+    <!-- شريط البحث -->
     <div id="searchContainer" class="hidden relative">
       <input id="searchInput" oninput="renderView()" type="text" placeholder="ابحث باسم المادة أو كودها في هذا الترم..."
         class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
     </div>
 
-    <!-- منطقة العرض الديناميكية (المستويات / الترمات / المواد) -->
-    <div id="viewGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <!-- منطقة العرض الديناميكية -->
+    <div id="viewGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </main>
 
-  <!-- الهامش السفلي (قابل للتعديل من لوحة الأدمن) -->
+  <!-- الهامش السفلي -->
   <footer id="siteFooter" class="hidden max-w-5xl w-full mx-auto px-4 py-6 mt-8 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
     <p id="footerText" class="whitespace-pre-line leading-relaxed"></p>
   </footer>
@@ -225,16 +199,13 @@
     </div>
   </div>
 
-  <!-- نافذة إدارة ملحوظة المكان الحالي -->
+  <!-- باقي النوافذ -->
   <div id="noticeEditorModal" onclick="closeModal('noticeEditorModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div>
-        <h3 class="font-extrabold text-lg">ملحوظة المكان الحالي</h3>
-        <p id="noticeEditorTargetLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
-      </div>
-      <textarea id="noticeEditorInput" rows="4" placeholder="اكتب الملحوظة اللي هتظهر للطلاب أول ما يفتحوا المكان ده..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+      <div><h3 class="font-extrabold text-lg">ملحوظة المكان الحالي</h3><p id="noticeEditorTargetLabel" class="text-xs text-slate-500 mt-1"></p></div>
+      <textarea id="noticeEditorInput" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
       <div class="flex items-center justify-between gap-2 pt-2">
-        <button type="button" onclick="clearCurrentScopeNotice()" class="px-3.5 py-2 rounded-xl bg-red-600/15 text-red-600 dark:text-red-400 text-xs font-extrabold">حذف الملحوظة</button>
+        <button type="button" onclick="clearCurrentScopeNotice()" class="px-3.5 py-2 rounded-xl bg-red-600/15 text-red-600 text-xs font-extrabold">حذف الملحوظة</button>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('noticeEditorModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
           <button type="button" onclick="saveCurrentScopeNotice()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-extrabold">حفظ ونشر</button>
@@ -243,11 +214,10 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل الهامش السفلي -->
   <div id="footerModal" onclick="closeModal('footerModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">تعديل الهامش السفلي</h3>
-      <textarea id="footerInput" rows="3" placeholder="مثال: قسم ميكاترونكس — جامعة طنطا الأهلية" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+      <textarea id="footerInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal('footerModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
         <button type="button" onclick="saveFooterNote()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-extrabold">حفظ الهامش</button>
@@ -255,7 +225,6 @@
     </div>
   </div>
 
-  <!-- نافذة إدارة باسووردات أدمن المستويات -->
   <div id="levelAdminsModal" onclick="closeModal('levelAdminsModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">إدارة أدمن المستويات</h3>
@@ -267,24 +236,14 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة وتعديل مهمة -->
   <div id="taskModal" onclick="closeModal('taskModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 id="taskModalTitle" class="font-extrabold text-lg">إضافة مهمة جديدة</h3>
       <input type="hidden" id="editTaskId" />
       <div class="space-y-3 text-sm">
-        <div>
-          <label class="block font-bold mb-1">عنوان المهمة</label>
-          <input id="taskTitleInput" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-        </div>
-        <div>
-          <label class="block font-bold mb-1">المستوى</label>
-          <select id="taskLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
-        </div>
-        <div>
-          <label class="block font-bold mb-1">المدة (عدد الأيام)</label>
-          <input id="taskDaysInput" type="number" min="1" value="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold" />
-        </div>
+        <div><label class="block font-bold mb-1">عنوان المهمة</label><input id="taskTitleInput" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+        <div><label class="block font-bold mb-1">المستوى</label><select id="taskLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select></div>
+        <div><label class="block font-bold mb-1">المدة (عدد الأيام)</label><input id="taskDaysInput" type="number" min="1" value="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold" /></div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('taskModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
@@ -293,24 +252,19 @@
     </div>
   </div>
 
-  <!-- نافذة إشعارات مستوى محدد -->
   <div id="levelNoticesModal" onclick="closeModal('levelNoticesModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2">
-        <h3 id="noticesModalTitle" class="font-extrabold text-lg">إشعارات المستوى</h3>
-        <button type="button" onclick="closeModal('levelNoticesModal')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">✕</button>
-      </div>
+      <div class="flex items-center justify-between gap-2"><h3 id="noticesModalTitle" class="font-extrabold text-lg">إشعارات المستوى</h3><button type="button" onclick="closeModal('levelNoticesModal')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">✕</button></div>
       <div id="noticesModalList" class="space-y-2.5 text-sm"></div>
     </div>
   </div>
 
-  <!-- نافذة إرسال إشعار لمستوى معين -->
   <div id="broadcastModal" onclick="closeModal('broadcastModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">إرسال إشعار لمستوى محدد</h3>
       <div class="space-y-3 text-sm">
         <select id="broadcastLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
-        <textarea id="broadcastMessageInput" rows="3" placeholder="نص الإشعار..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>
+        <textarea id="broadcastMessageInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('broadcastModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
@@ -319,7 +273,6 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة مستوى جديد -->
   <div id="addLevelModal" onclick="closeModal('addLevelModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">إضافة مستوى جديد</h3>
@@ -334,7 +287,6 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة ترم جديد -->
   <div id="addTermModal" onclick="closeModal('addTermModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">إضافة ترم جديد</h3>
@@ -349,18 +301,13 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل مستوى أو ترم -->
   <div id="editNodeModal" onclick="closeModal('editNodeModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 id="editNodeModalTitle" class="font-extrabold text-lg">تعديل الاسم</h3>
-      <input type="hidden" id="editNodeType" />
-      <input type="hidden" id="editNodeLevelId" />
-      <input type="hidden" id="editNodeTermId" />
+      <input type="hidden" id="editNodeType" /><input type="hidden" id="editNodeLevelId" /><input type="hidden" id="editNodeTermId" />
       <div class="space-y-3 text-sm">
         <input id="editNodeName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-        <div id="editNodeSubtitleWrap">
-          <input id="editNodeSubtitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-        </div>
+        <div id="editNodeSubtitleWrap"><input id="editNodeSubtitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('editNodeModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
@@ -369,7 +316,6 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل مادة -->
   <div id="editCourseModal" onclick="closeModal('editCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">تعديل بيانات المادة</h3>
@@ -387,12 +333,10 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل زرار تقسيمة -->
   <div id="editButtonModal" onclick="closeModal('editButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">تعديل زرار التقسيمة</h3>
-      <input type="hidden" id="editBtnCourseId" />
-      <input type="hidden" id="editBtnIndex" />
+      <input type="hidden" id="editBtnCourseId" /><input type="hidden" id="editBtnIndex" />
       <div class="space-y-3 text-sm">
         <input id="editBtnLabel" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="editBtnUrl" type="url" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
@@ -404,7 +348,6 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل العنوان والشعار -->
   <div id="headerModal" onclick="closeModal('headerModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">تعديل العنوان والشعار</h3>
@@ -421,7 +364,6 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة مادة جديدة -->
   <div id="addCourseModal" onclick="closeModal('addCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">إضافة مادة جديدة</h3>
@@ -442,7 +384,6 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة زرار تقسيمة -->
   <div id="addButtonModal" onclick="closeModal('addButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">إضافة زرار تقسيمة جديد</h3>
@@ -478,20 +419,6 @@
     const IMG_THERM = "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80";
 
     const DEFAULT_HEADER = { title: "قسم ميكاترونيكس", badge: "م", logoUrl: "./logo.png.jpg" };
-
-    let viewerBgMode = 0; // 0: أبيض، 1: ذهبي فاتح، 2: داكن
-    const VIEWER_BG_MODES = [
-      { label: "أبيض", cls: "relative flex-1 bg-white overflow-hidden transition-colors" },
-      { label: "ذهبي", cls: "relative flex-1 bg-amber-50 overflow-hidden transition-colors" },
-      { label: "داكن", cls: "relative flex-1 bg-slate-950 overflow-hidden transition-colors" }
-    ];
-
-    function cycleViewerBg() {
-      viewerBgMode = (viewerBgMode + 1) % VIEWER_BG_MODES.length;
-      const mode = VIEWER_BG_MODES[viewerBgMode];
-      document.getElementById('driveViewerStage').className = mode.cls;
-      document.getElementById('viewerBgLabel').textContent = mode.label;
-    }
 
     function toDrivePreviewUrl(url) {
       if (!url) return '';
@@ -829,31 +756,15 @@
       const text = document.getElementById("noticeEditorInput").value.trim();
       if (!text) return alert("اكتب نص الملحوظة الأول.");
       getCurrentNoticeScope().set({ text, updatedAt: Date.now() });
-      closeModal("noticeEditorModal");
-      await saveData();
-      maybeShowScopePopupNotice();
+      closeModal("noticeEditorModal"); await saveData(); maybeShowScopePopupNotice();
     }
-    async function clearCurrentScopeNotice() {
-      getCurrentNoticeScope().set(null);
-      closeModal("noticeEditorModal");
-      await saveData();
-    }
+    async function clearCurrentScopeNotice() { getCurrentNoticeScope().set(null); closeModal("noticeEditorModal"); await saveData(); }
 
-    function openFooterModal() {
-      if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
-      document.getElementById("footerInput").value = footerNote || "";
-      document.getElementById("footerModal").classList.remove("hidden");
-    }
-    async function saveFooterNote() {
-      if (!isSuperAdmin) return;
-      footerNote = document.getElementById("footerInput").value.trim();
-      applyFooter();
-      closeModal("footerModal");
-      await saveData();
-    }
+    function openFooterModal() { if (!isSuperAdmin) return; document.getElementById("footerInput").value = footerNote || ""; document.getElementById("footerModal").classList.remove("hidden"); }
+    async function saveFooterNote() { if (!isSuperAdmin) return; footerNote = document.getElementById("footerInput").value.trim(); applyFooter(); closeModal("footerModal"); await saveData(); }
 
     function openLevelAdminsModal() {
-      if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
+      if (!isSuperAdmin) return;
       document.getElementById("levelAdminsList").innerHTML = hierarchy.map(lvl => `
         <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-1">
           <label class="block font-bold">${lvl.name}</label>
@@ -865,13 +776,8 @@
     async function saveLevelAdmins() {
       if (!isSuperAdmin) return;
       const next = {};
-      document.querySelectorAll('.level-admin-pin-input').forEach(inp => {
-        const val = inp.value.trim();
-        if (val) next[inp.getAttribute('data-level-id')] = val;
-      });
-      levelAdmins = next;
-      closeModal("levelAdminsModal");
-      await saveData();
+      document.querySelectorAll('.level-admin-pin-input').forEach(inp => { const val = inp.value.trim(); if (val) next[inp.getAttribute('data-level-id')] = val; });
+      levelAdmins = next; closeModal("levelAdminsModal"); await saveData();
     }
 
     function openTaskModal(taskId = '') {
@@ -879,166 +785,87 @@
       const sel = document.getElementById('taskLevelSelect');
       sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
       if (taskId) {
-        const t = tasks.find(x => x.id === taskId);
-        if (!t || !canManageLevel(t.levelId)) return;
-        document.getElementById('editTaskId').value = t.id;
-        document.getElementById('taskTitleInput').value = t.title;
-        sel.value = t.levelId;
-        document.getElementById('taskDaysInput').value = t.days || 1;
+        const t = tasks.find(x => x.id === taskId); if (!t || !canManageLevel(t.levelId)) return;
+        document.getElementById('editTaskId').value = t.id; document.getElementById('taskTitleInput').value = t.title;
+        sel.value = t.levelId; document.getElementById('taskDaysInput').value = t.days || 1;
       } else {
-        document.getElementById('editTaskId').value = '';
-        document.getElementById('taskTitleInput').value = '';
-        sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || '';
-        document.getElementById('taskDaysInput').value = 3;
+        document.getElementById('editTaskId').value = ''; document.getElementById('taskTitleInput').value = '';
+        sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; document.getElementById('taskDaysInput').value = 3;
       }
       document.getElementById('taskModal').classList.remove('hidden');
     }
     async function saveTask() {
-      const id = document.getElementById('editTaskId').value;
-      const title = document.getElementById('taskTitleInput').value.trim();
-      const levelId = document.getElementById('taskLevelSelect').value;
-      const days = Math.max(1, parseInt(document.getElementById('taskDaysInput').value, 10) || 1);
+      const id = document.getElementById('editTaskId').value, title = document.getElementById('taskTitleInput').value.trim();
+      const levelId = document.getElementById('taskLevelSelect').value, days = Math.max(1, parseInt(document.getElementById('taskDaysInput').value, 10) || 1);
       if (!canManageLevel(levelId) || !title) return;
       const dueAt = Date.now() + days * 86400000;
-      if (id) {
-        const idx = tasks.findIndex(t => t.id === id);
-        if (idx !== -1) tasks[idx] = { ...tasks[idx], title, levelId, days, dueAt };
-      } else {
-        tasks.unshift({ id: `task-${Date.now()}`, title, levelId, days, dueAt });
-      }
-      selectedLevelId = levelId;
-      closeModal('taskModal');
-      renderView();
-      await saveData();
+      if (id) { const idx = tasks.findIndex(t => t.id === id); if (idx !== -1) tasks[idx] = { ...tasks[idx], title, levelId, days, dueAt }; }
+      else tasks.unshift({ id: `task-${Date.now()}`, title, levelId, days, dueAt });
+      selectedLevelId = levelId; closeModal('taskModal'); renderView(); await saveData();
     }
-    async function deleteTask(id) {
-      const t = tasks.find(x => x.id === id);
-      if (!t || !canManageLevel(t.levelId)) return;
-      tasks = tasks.filter(x => x.id !== id);
-      renderTasks();
-      await saveData();
-    }
+    async function deleteTask(id) { const t = tasks.find(x => x.id === id); if (!t || !canManageLevel(t.levelId)) return; tasks = tasks.filter(x => x.id !== id); renderTasks(); await saveData(); }
 
     function openBroadcastModal() {
       const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId);
       const sel = document.getElementById('broadcastLevelSelect');
       sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-      sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || '';
-      document.getElementById('broadcastMessageInput').value = '';
+      sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; document.getElementById('broadcastMessageInput').value = '';
       document.getElementById('broadcastModal').classList.remove('hidden');
     }
     async function sendLevelBroadcast() {
-      const levelId = document.getElementById('broadcastLevelSelect').value;
-      const msg = document.getElementById('broadcastMessageInput').value.trim();
+      const levelId = document.getElementById('broadcastLevelSelect').value, msg = document.getElementById('broadcastMessageInput').value.trim();
       if (!canManageLevel(levelId) || !msg) return;
-      const lvl = hierarchy.find(l => l.id === levelId);
-      if (!lvl) return;
-      lvl.notices = lvl.notices || [];
-      lvl.notices.unshift({ text: msg, date: new Date().toLocaleDateString('ar-EG') });
-      markLevelAsSeen(levelId);
-      closeModal('broadcastModal');
-      renderView();
-      await saveData();
-      showInAppToast(`إشعار ${lvl.name}`, msg);
+      const lvl = hierarchy.find(l => l.id === levelId); lvl.notices = lvl.notices || []; lvl.notices.unshift({ text: msg, date: new Date().toLocaleDateString('ar-EG') });
+      markLevelAsSeen(levelId); closeModal('broadcastModal'); renderView(); await saveData(); showInAppToast(`إشعار ${lvl.name}`, msg);
     }
 
     function openLevelNoticesModal(event, levelId) {
-      event.stopPropagation();
-      const lvl = hierarchy.find(l => l.id === levelId);
-      if (!lvl) return;
-      markLevelAsSeen(levelId);
-      document.getElementById('noticesModalTitle').textContent = `إشعارات ${lvl.name}`;
+      event.stopPropagation(); const lvl = hierarchy.find(l => l.id === levelId); if (!lvl) return;
+      markLevelAsSeen(levelId); document.getElementById('noticesModalTitle').textContent = `إشعارات ${lvl.name}`;
       const notices = lvl.notices || [];
       document.getElementById('noticesModalList').innerHTML = notices.length
         ? notices.map((n, i) => `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-between gap-2"><div><p class="font-bold">${n.text}</p><span class="text-[11px] text-slate-500">${n.date || ''}</span></div>${canManageLevel(levelId) ? `<button onclick="deleteLevelNotice('${levelId}', ${i})" class="text-xs text-red-500 font-bold">حذف</button>` : ''}</div>`).join('')
         : `<p class="text-center text-slate-500 py-4">لا توجد إشعارات.</p>`;
       document.getElementById('levelNoticesModal').classList.remove('hidden');
     }
-    async function deleteLevelNotice(levelId, idx) {
-      const lvl = hierarchy.find(l => l.id === levelId);
-      if (!lvl || !canManageLevel(levelId)) return;
-      lvl.notices.splice(idx, 1);
-      openLevelNoticesModal({ stopPropagation: () => {} }, levelId);
-      await saveData();
-    }
+    async function deleteLevelNotice(levelId, idx) { const lvl = hierarchy.find(l => l.id === levelId); if (!lvl || !canManageLevel(levelId)) return; lvl.notices.splice(idx, 1); openLevelNoticesModal({ stopPropagation: () => {} }, levelId); await saveData(); }
 
     function openAddLevelModal() { if (!isSuperAdmin) return; document.getElementById('newLevelName').value = ''; document.getElementById('newLevelSubtitle').value = ''; document.getElementById('addLevelModal').classList.remove('hidden'); }
     async function saveNewLevel() {
-      if (!isSuperAdmin) return;
-      const name = document.getElementById('newLevelName').value.trim();
-      if (!name) return;
+      if (!isSuperAdmin) return; const name = document.getElementById('newLevelName').value.trim(); if (!name) return;
       hierarchy.push({ id: `level-${Date.now()}`, name, subtitle: document.getElementById('newLevelSubtitle').value.trim(), hidden: false, notices: [], popupNotice: null, terms: [{ id: `term-1-${Date.now()}`, name: "الترم الأول", popupNotice: null, courses: [] }] });
       closeModal('addLevelModal'); renderView(); await saveData();
     }
-    async function deleteLevel(e, id) {
-      e.stopPropagation(); if (!isSuperAdmin || !confirm('حذف المستوى؟')) return;
-      hierarchy = hierarchy.filter(l => l.id !== id);
-      if (selectedLevelId === id) { selectedLevelId = null; selectedTermId = null; }
-      renderView(); await saveData();
-    }
-    async function toggleHideLevel(e, id) {
-      e.stopPropagation(); if (!isSuperAdmin) return;
-      const lvl = hierarchy.find(l => l.id === id);
-      if (lvl) { lvl.hidden = !lvl.hidden; renderView(); await saveData(); }
-    }
-    async function toggleLevelSubscription(e, id) {
-      e.stopPropagation();
-      let subs = getSubscribedLevels();
-      subs = subs.includes(id) ? subs.filter(x => x !== id) : [...subs, id];
-      saveSubscribedLevels(subs); markLevelAsSeen(id); renderView();
-    }
+    async function deleteLevel(e, id) { e.stopPropagation(); if (!isSuperAdmin || !confirm('حذف المستوى؟')) return; hierarchy = hierarchy.filter(l => l.id !== id); if (selectedLevelId === id) { selectedLevelId = null; selectedTermId = null; } renderView(); await saveData(); }
+    async function toggleHideLevel(e, id) { e.stopPropagation(); if (!isSuperAdmin) return; const lvl = hierarchy.find(l => l.id === id); if (lvl) { lvl.hidden = !lvl.hidden; renderView(); await saveData(); } }
+    async function toggleLevelSubscription(e, id) { e.stopPropagation(); let subs = getSubscribedLevels(); subs = subs.includes(id) ? subs.filter(x => x !== id) : [...subs, id]; saveSubscribedLevels(subs); markLevelAsSeen(id); renderView(); }
 
     function openAddTermModal() {
       const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId);
-      const sel = document.getElementById('termTargetLevelSelect');
-      sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-      sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || '';
-      document.getElementById('newTermName').value = '';
-      document.getElementById('addTermModal').classList.remove('hidden');
+      const sel = document.getElementById('termTargetLevelSelect'); sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; document.getElementById('newTermName').value = ''; document.getElementById('addTermModal').classList.remove('hidden');
     }
     async function saveNewTerm() {
-      const levelId = document.getElementById('termTargetLevelSelect').value;
-      const name = document.getElementById('newTermName').value.trim();
+      const levelId = document.getElementById('termTargetLevelSelect').value, name = document.getElementById('newTermName').value.trim();
       if (!canManageLevel(levelId) || !name) return;
-      const lvl = hierarchy.find(l => l.id === levelId);
-      lvl.terms.push({ id: `term-${Date.now()}`, name, popupNotice: null, courses: [] });
+      const lvl = hierarchy.find(l => l.id === levelId); lvl.terms.push({ id: `term-${Date.now()}`, name, popupNotice: null, courses: [] });
       selectedLevelId = levelId; closeModal('addTermModal'); renderView(); await saveData();
     }
-    async function deleteTerm(e, levelId, termId) {
-      e.stopPropagation(); if (!canManageLevel(levelId) || !confirm('حذف الترم؟')) return;
-      const lvl = hierarchy.find(l => l.id === levelId);
-      lvl.terms = lvl.terms.filter(t => t.id !== termId);
-      if (selectedTermId === termId) selectedTermId = null;
-      renderView(); await saveData();
-    }
+    async function deleteTerm(e, levelId, termId) { e.stopPropagation(); if (!canManageLevel(levelId) || !confirm('حذف الترم؟')) return; const lvl = hierarchy.find(l => l.id === levelId); lvl.terms = lvl.terms.filter(t => t.id !== termId); if (selectedTermId === termId) selectedTermId = null; renderView(); await saveData(); }
 
     function openEditLevelModal(e, id) {
-      e.stopPropagation(); if (!isSuperAdmin) return;
-      const lvl = hierarchy.find(l => l.id === id);
-      document.getElementById('editNodeModalTitle').textContent = 'تعديل المستوى';
-      document.getElementById('editNodeType').value = 'level';
-      document.getElementById('editNodeLevelId').value = id;
-      document.getElementById('editNodeName').value = lvl.name;
-      document.getElementById('editNodeSubtitle').value = lvl.subtitle || '';
-      document.getElementById('editNodeSubtitleWrap').classList.remove('hidden');
-      document.getElementById('editNodeModal').classList.remove('hidden');
+      e.stopPropagation(); if (!isSuperAdmin) return; const lvl = hierarchy.find(l => l.id === id);
+      document.getElementById('editNodeModalTitle').textContent = 'تعديل المستوى'; document.getElementById('editNodeType').value = 'level'; document.getElementById('editNodeLevelId').value = id;
+      document.getElementById('editNodeName').value = lvl.name; document.getElementById('editNodeSubtitle').value = lvl.subtitle || '';
+      document.getElementById('editNodeSubtitleWrap').classList.remove('hidden'); document.getElementById('editNodeModal').classList.remove('hidden');
     }
     function openEditTermModal(e, levelId, termId) {
-      e.stopPropagation(); if (!canManageLevel(levelId)) return;
-      const term = hierarchy.find(l => l.id === levelId).terms.find(t => t.id === termId);
-      document.getElementById('editNodeModalTitle').textContent = 'تعديل الترم';
-      document.getElementById('editNodeType').value = 'term';
-      document.getElementById('editNodeLevelId').value = levelId;
-      document.getElementById('editNodeTermId').value = termId;
-      document.getElementById('editNodeName').value = term.name;
-      document.getElementById('editNodeSubtitleWrap').classList.add('hidden');
-      document.getElementById('editNodeModal').classList.remove('hidden');
+      e.stopPropagation(); if (!canManageLevel(levelId)) return; const term = hierarchy.find(l => l.id === levelId).terms.find(t => t.id === termId);
+      document.getElementById('editNodeModalTitle').textContent = 'تعديل الترم'; document.getElementById('editNodeType').value = 'term'; document.getElementById('editNodeLevelId').value = levelId; document.getElementById('editNodeTermId').value = termId;
+      document.getElementById('editNodeName').value = term.name; document.getElementById('editNodeSubtitleWrap').classList.add('hidden'); document.getElementById('editNodeModal').classList.remove('hidden');
     }
     async function saveNodeEdit() {
-      const type = document.getElementById('editNodeType').value;
-      const levelId = document.getElementById('editNodeLevelId').value;
-      const termId = document.getElementById('editNodeTermId').value;
-      const name = document.getElementById('editNodeName').value.trim();
+      const type = document.getElementById('editNodeType').value, levelId = document.getElementById('editNodeLevelId').value, termId = document.getElementById('editNodeTermId').value, name = document.getElementById('editNodeName').value.trim();
       if (!canManageLevel(levelId) || !name) return;
       const lvl = hierarchy.find(l => l.id === levelId);
       if (type === 'level') { lvl.name = name; lvl.subtitle = document.getElementById('editNodeSubtitle').value.trim(); }
@@ -1048,102 +875,60 @@
 
     function populateLevelSelect() {
       const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId);
-      const sel = document.getElementById('modalLevelSelect');
-      sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
-      sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || '';
-      populateTermSelect();
+      const sel = document.getElementById('modalLevelSelect'); sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; populateTermSelect();
     }
     function populateTermSelect() {
       const lvl = hierarchy.find(l => l.id === document.getElementById('modalLevelSelect').value);
-      const sel = document.getElementById('modalTermSelect');
-      sel.innerHTML = (lvl && lvl.terms || []).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      const sel = document.getElementById('modalTermSelect'); sel.innerHTML = (lvl && lvl.terms || []).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
       if (selectedTermId && (lvl.terms || []).some(t => t.id === selectedTermId)) sel.value = selectedTermId;
     }
     function openAddCourseModal() { populateLevelSelect(); document.getElementById('addCourseModal').classList.remove('hidden'); }
     async function saveNewCourse() {
-      const lvlId = document.getElementById('modalLevelSelect').value;
-      const termId = document.getElementById('modalTermSelect').value;
-      const name = document.getElementById('newCourseName').value.trim();
+      const lvlId = document.getElementById('modalLevelSelect').value, termId = document.getElementById('modalTermSelect').value, name = document.getElementById('newCourseName').value.trim();
       if (!canManageLevel(lvlId) || !name) return;
       const term = hierarchy.find(l => l.id === lvlId).terms.find(t => t.id === termId);
-      const firstLabel = document.getElementById('firstBtnLabel').value.trim();
-      const firstUrl = document.getElementById('firstBtnUrl').value.trim() || 'https://drive.google.com';
+      const firstLabel = document.getElementById('firstBtnLabel').value.trim(), firstUrl = document.getElementById('firstBtnUrl').value.trim() || 'https://drive.google.com';
       term.courses.push({ id: Date.now(), name, code: document.getElementById('newCourseCode').value.trim() || 'NEW', coverImg: document.getElementById('newCourseImg').value.trim(), buttons: firstLabel ? [{ label: firstLabel, url: firstUrl }] : [] });
       selectedLevelId = lvlId; selectedTermId = termId; closeModal('addCourseModal'); renderView(); await saveData();
     }
     function openEditCourseModal(id) {
       const c = getCurrentTerm().courses.find(x => x.id === id);
-      document.getElementById('editCourseId').value = c.id;
-      document.getElementById('editCourseName').value = c.name;
-      document.getElementById('editCourseCode').value = c.code;
-      document.getElementById('editCourseImg').value = c.coverImg || '';
+      document.getElementById('editCourseId').value = c.id; document.getElementById('editCourseName').value = c.name; document.getElementById('editCourseCode').value = c.code; document.getElementById('editCourseImg').value = c.coverImg || '';
       document.getElementById('editCourseModal').classList.remove('hidden');
     }
     async function saveCourseEdit() {
-      const id = Number(document.getElementById('editCourseId').value);
-      const c = getCurrentTerm().courses.find(x => x.id === id);
-      c.name = document.getElementById('editCourseName').value.trim() || c.name;
-      c.code = document.getElementById('editCourseCode').value.trim() || c.code;
-      c.coverImg = document.getElementById('editCourseImg').value.trim();
+      const id = Number(document.getElementById('editCourseId').value), c = getCurrentTerm().courses.find(x => x.id === id);
+      c.name = document.getElementById('editCourseName').value.trim() || c.name; c.code = document.getElementById('editCourseCode').value.trim() || c.code; c.coverImg = document.getElementById('editCourseImg').value.trim();
       closeModal('editCourseModal'); renderView(); await saveData();
     }
-    async function deleteCourse(id) {
-      if (!confirm('حذف المادة؟')) return;
-      const term = getCurrentTerm();
-      term.courses = term.courses.filter(c => c.id !== id);
-      renderView(); await saveData();
-    }
+    async function deleteCourse(id) { if (!confirm('حذف المادة؟')) return; const term = getCurrentTerm(); term.courses = term.courses.filter(c => c.id !== id); renderView(); await saveData(); }
 
     function openAddButtonModal(courseId) { document.getElementById('targetCourseId').value = courseId; document.getElementById('addButtonModal').classList.remove('hidden'); }
     async function saveNewButton() {
-      const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('targetCourseId').value));
-      const label = document.getElementById('newBtnLabel').value.trim();
-      if (!c || !label) return;
-      c.buttons.push({ label, url: document.getElementById('newBtnUrl').value.trim() || 'https://drive.google.com' });
+      const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('targetCourseId').value)), label = document.getElementById('newBtnLabel').value.trim();
+      if (!c || !label) return; c.buttons.push({ label, url: document.getElementById('newBtnUrl').value.trim() || 'https://drive.google.com' });
       closeModal('addButtonModal'); renderView(); await saveData();
     }
     function openEditButtonModal(courseId, idx) {
       const b = getCurrentTerm().courses.find(x => x.id === courseId).buttons[idx];
-      document.getElementById('editBtnCourseId').value = courseId;
-      document.getElementById('editBtnIndex').value = idx;
-      document.getElementById('editBtnLabel').value = b.label;
-      document.getElementById('editBtnUrl').value = b.url;
+      document.getElementById('editBtnCourseId').value = courseId; document.getElementById('editBtnIndex').value = idx; document.getElementById('editBtnLabel').value = b.label; document.getElementById('editBtnUrl').value = b.url;
       document.getElementById('editButtonModal').classList.remove('hidden');
     }
     async function saveButtonEdit() {
-      const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('editBtnCourseId').value));
-      const idx = Number(document.getElementById('editBtnIndex').value);
+      const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('editBtnCourseId').value)), idx = Number(document.getElementById('editBtnIndex').value);
       c.buttons[idx] = { label: document.getElementById('editBtnLabel').value.trim() || c.buttons[idx].label, url: document.getElementById('editBtnUrl').value.trim() || c.buttons[idx].url };
       closeModal('editButtonModal'); renderView(); await saveData();
     }
-    async function deleteButton(courseId, idx) {
-      const c = getCurrentTerm().courses.find(x => x.id === courseId);
-      c.buttons.splice(idx, 1);
-      renderView(); await saveData();
-    }
+    async function deleteButton(courseId, idx) { const c = getCurrentTerm().courses.find(x => x.id === courseId); c.buttons.splice(idx, 1); renderView(); await saveData(); }
 
-    function openHeaderModal() {
-      if (!isSuperAdmin) return;
-      document.getElementById('editSiteTitle').value = headerData.title || '';
-      document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || '';
-      document.getElementById('editSiteBadge').value = headerData.badge || '';
-      document.getElementById('headerModal').classList.remove('hidden');
-    }
-    async function saveHeaderSettings() {
-      if (!isSuperAdmin) return;
-      headerData = { title: document.getElementById('editSiteTitle').value.trim() || DEFAULT_HEADER.title, logoUrl: document.getElementById('editSiteLogoUrl').value.trim(), badge: document.getElementById('editSiteBadge').value.trim() || DEFAULT_HEADER.badge };
-      applyHeader(); closeModal('headerModal'); await saveData();
-    }
+    function openHeaderModal() { if (!isSuperAdmin) return; document.getElementById('editSiteTitle').value = headerData.title || ''; document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || ''; document.getElementById('editSiteBadge').value = headerData.badge || ''; document.getElementById('headerModal').classList.remove('hidden'); }
+    async function saveHeaderSettings() { if (!isSuperAdmin) return; headerData = { title: document.getElementById('editSiteTitle').value.trim() || DEFAULT_HEADER.title, logoUrl: document.getElementById('editSiteLogoUrl').value.trim(), badge: document.getElementById('editSiteBadge').value.trim() || DEFAULT_HEADER.badge }; applyHeader(); closeModal('headerModal'); await saveData(); }
 
-    async function loadBylawData() {
-      if (!isSuperAdmin || !confirm('تحميل اللائحة؟')) return;
-      hierarchy = createBylawHierarchy();
-      renderView(); await saveData();
-    }
+    async function loadBylawData() { if (!isSuperAdmin || !confirm('تحميل اللائحة؟')) return; hierarchy = createBylawHierarchy(); renderView(); await saveData(); }
 
     function renderNavigation() {
-      const b = document.getElementById('breadcrumbBar');
-      const lvl = getCurrentLevel(), term = getCurrentTerm();
+      const b = document.getElementById('breadcrumbBar'), lvl = getCurrentLevel(), term = getCurrentTerm();
       let html = `<button onclick="goHome()" class="text-blue-600 dark:text-blue-400 hover:underline">🏠 المستويات</button>`;
       if (lvl) html += ` / <button onclick="selectLevel('${lvl.id}')" class="hover:underline">${lvl.name}</button>`;
       if (term) html += ` / <span>${term.name}</span>`;
@@ -1156,8 +941,7 @@
       if (!selectedLevelId || isInitialLoading) return sec.classList.add('hidden');
       const list = tasks.filter(t => t.levelId === selectedLevelId);
       if (!list.length) return sec.classList.add('hidden');
-      sec.classList.remove('hidden');
-      document.getElementById('tasksCountBadge').textContent = `${list.length} مهام`;
+      sec.classList.remove('hidden'); document.getElementById('tasksCountBadge').textContent = `${list.length} مهام`;
       const editable = canManageLevel(selectedLevelId);
       document.getElementById('tasksList').innerHTML = list.map(t => `
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-rose-500/20 flex justify-between items-center gap-2">
@@ -1169,11 +953,9 @@
 
     function renderView() {
       renderNavigation(); renderTasks();
-      const grid = document.getElementById('viewGrid');
-      const searchWrap = document.getElementById('searchContainer');
+      const grid = document.getElementById('viewGrid'), searchWrap = document.getElementById('searchContainer');
       if (isInitialLoading && !isAnyAdmin()) {
-        searchWrap.classList.add('hidden');
-        grid.className = "grid grid-cols-1 gap-4";
+        searchWrap.classList.add('hidden'); grid.className = "grid grid-cols-1 gap-4";
         grid.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm font-bold text-slate-500">جاري تحميل المحتوى...</div>`;
         return;
       }
@@ -1182,54 +964,52 @@
 
       if (!lvl) {
         searchWrap.classList.add('hidden');
-        grid.className = "grid grid-cols-2 lg:grid-cols-3 gap-4";
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5";
         const subs = getSubscribedLevels(), seen = getSeenSignatures();
         const levels = isSuperAdmin ? hierarchy : hierarchy.filter(l => !l.hidden || l.id === adminLevelId);
         levels.forEach(l => {
-          const isSub = subs.includes(l.id);
-          const hasNew = isSub && seen[l.id] && seen[l.id] !== getLevelSignature(l);
-          const card = document.createElement('div');
-          card.onclick = () => selectLevel(l.id);
-          card.className = `cursor-pointer bg-white dark:bg-slate-900 hover:border-blue-500 rounded-2xl p-4 shadow border ${l.hidden ? 'border-dashed border-amber-500 opacity-75' : 'border-slate-200 dark:border-slate-800'} transition flex flex-col justify-between gap-3`;
+          const isSub = subs.includes(l.id), hasNew = isSub && seen[l.id] && seen[l.id] !== getLevelSignature(l);
+          const card = document.createElement('div'); card.onclick = () => selectLevel(l.id);
+          card.className = `cursor-pointer bg-white dark:bg-slate-900 hover:border-blue-500 rounded-2xl p-5 shadow border ${l.hidden ? 'border-dashed border-amber-500 opacity-75' : 'border-slate-200 dark:border-slate-800'} transition flex flex-col justify-between gap-3`;
           card.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-1 mb-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded bg-blue-600/15 text-blue-500 text-[11px] font-extrabold">${(l.terms || []).length} ترم</span>
+                <span class="px-2.5 py-0.5 rounded bg-blue-600/15 text-blue-500 text-xs font-extrabold">${(l.terms || []).length} ترم</span>
                 ${hasNew ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold">جديد</span>` : ''}
                 ${isSuperAdmin ? `<div class="flex gap-1"><button onclick="toggleHideLevel(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] font-bold">${l.hidden ? 'إظهار' : 'إخفاء'}</button><button onclick="openEditLevelModal(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-[10px]">✏️</button><button onclick="deleteLevel(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-red-600/20 text-[10px]">🗑️</button></div>` : ''}
               </div>
-              <h3 class="font-extrabold text-base">${l.name}</h3>
-              <p class="text-[11px] text-slate-500 mt-1">${l.subtitle || ''}</p>
+              <h3 class="font-extrabold text-lg">${l.name}</h3>
+              <p class="text-xs text-slate-500 mt-1">${l.subtitle || ''}</p>
             </div>
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between gap-1 text-[11px] font-bold">
-              <button onclick="openLevelNoticesModal(event,'${l.id}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">الإشعارات (${(l.notices || []).length})</button>
-              <button onclick="toggleLevelSubscription(event,'${l.id}')" class="px-2 py-1 rounded-lg ${isSub ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800'}">${isSub ? 'مفعّلة ✓' : 'تفعيل'}</button>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between gap-1 text-xs font-bold">
+              <button onclick="openLevelNoticesModal(event,'${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">الإشعارات (${(l.notices || []).length})</button>
+              <button onclick="toggleLevelSubscription(event,'${l.id}')" class="px-2.5 py-1 rounded-lg ${isSub ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800'}">${isSub ? 'مفعّلة ✓' : 'تفعيل'}</button>
             </div>`;
           grid.appendChild(card);
         });
-        maybeShowScopePopupNotice();
-        return;
+        maybeShowScopePopupNotice(); return;
       }
 
       const editable = canManageLevel(lvl.id);
       if (!term) {
         searchWrap.classList.add('hidden');
-        grid.className = "grid grid-cols-2 gap-4";
+        grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
         (lvl.terms || []).forEach(t => {
-          const card = document.createElement('div');
-          card.onclick = () => selectTerm(t.id);
-          card.className = "cursor-pointer bg-white dark:bg-slate-900 hover:border-emerald-500 rounded-2xl p-5 shadow border border-slate-200 dark:border-slate-800 transition";
-          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="text-xs font-extrabold text-emerald-500">${lvl.name}</span>${editable ? `<div class="flex gap-1"><button onclick="openEditTermModal(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteTerm(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-red-600/20 text-xs">🗑️</button></div>` : ''}</div><h3 class="font-extrabold text-lg">${t.name}</h3>`;
+          const card = document.createElement('div'); card.onclick = () => selectTerm(t.id);
+          card.className = "cursor-pointer bg-white dark:bg-slate-900 hover:border-emerald-500 rounded-2xl p-6 shadow border border-slate-200 dark:border-slate-800 transition";
+          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="text-xs font-extrabold text-emerald-500">${lvl.name}</span>${editable ? `<div class="flex gap-1"><button onclick="openEditTermModal(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteTerm(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-red-600/20 text-xs">🗑️</button></div>` : ''}</div><h3 class="font-extrabold text-xl">${t.name}</h3>`;
           grid.appendChild(card);
         });
-        maybeShowScopePopupNotice();
-        return;
+        maybeShowScopePopupNotice(); return;
       }
 
       searchWrap.classList.remove('hidden');
-      grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-4";
+      grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       (term.courses || []).filter(c => (c.name || '').toLowerCase().includes(q) || (c.code || '').toLowerCase().includes(q)).forEach(c => {
+        const coverStyle = c.coverImg
+          ? `background-image: linear-gradient(to top, rgba(15,23,42,0.92), rgba(15,23,42,0.45)), url('${c.coverImg}');`
+          : `background: linear-gradient(135deg, #1e3a8a, #0f172a);`;
         const btns = (c.buttons || []).map((b, i) => `
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="openDriveViewer(event, '${escapeAttr(b.url)}', '${escapeAttr(b.label)}', '${escapeAttr(c.name)}')"
@@ -1237,11 +1017,11 @@
               <span class="truncate">${b.label}</span>
               <span class="text-[11px] text-blue-500">معاينة</span>
             </button>
-            ${editable ? `<button onclick="openEditButtonModal(${c.id},${i})" class="px-2 py-2.5 rounded-xl bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteButton(${c.id},${i})" class="px-2 py-2.5 rounded-xl bg-red-600/20 text-xs">✕</button>` : ''}
+            ${editable ? `<button onclick="openEditButtonModal(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteButton(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-red-600/20 text-xs">✕</button>` : ''}
           </div>`).join('');
         const card = document.createElement('div');
         card.className = "bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow border border-slate-200 dark:border-slate-800 flex flex-col";
-        card.innerHTML = `<div class="p-4 bg-slate-900 text-white flex justify-between items-start gap-2"><div><span class="text-xs text-blue-300 font-bold">${c.code}</span><h3 class="font-extrabold text-base mt-1">${c.name}</h3></div>${editable ? `<div class="flex gap-1"><button onclick="openEditCourseModal(${c.id})" class="px-2 py-1 rounded bg-emerald-600 text-xs">✏️</button><button onclick="deleteCourse(${c.id})" class="px-2 py-1 rounded bg-red-600 text-xs">حذف</button></div>` : ''}</div><div class="p-4 space-y-2 flex-1 flex flex-col justify-between"><div class="space-y-2">${btns}</div>${editable ? `<button onclick="openAddButtonModal(${c.id})" class="w-full mt-3 py-2 rounded-xl border-2 border-dashed border-blue-500/50 text-blue-400 text-xs font-extrabold">+ إضافة زرار</button>` : ''}</div>`;
+        card.innerHTML = `<div style="${coverStyle}" class="bg-cover bg-center p-5 text-white flex justify-between items-start gap-2"><div><span class="text-xs text-blue-300 font-bold">${c.code}</span><h3 class="font-extrabold text-lg mt-1">${c.name}</h3></div>${editable ? `<div class="flex gap-1"><button onclick="openEditCourseModal(${c.id})" class="px-2.5 py-1 rounded bg-emerald-600 text-xs">✏️</button><button onclick="deleteCourse(${c.id})" class="px-2.5 py-1 rounded bg-red-600 text-xs">حذف</button></div>` : ''}</div><div class="p-4 space-y-2 flex-1 flex flex-col justify-between"><div class="space-y-2">${btns}</div>${editable ? `<button onclick="openAddButtonModal(${c.id})" class="w-full mt-3 py-2 rounded-xl border-2 border-dashed border-blue-500/50 text-blue-400 text-xs font-extrabold">+ إضافة زرار</button>` : ''}</div>`;
         grid.appendChild(card);
       });
       maybeShowScopePopupNotice();
