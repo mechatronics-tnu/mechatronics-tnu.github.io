@@ -6,6 +6,7 @@
   <title>قسم ميكاترونيكس</title>
   <link rel="icon" type="image/jpeg" href="./logo.png.jpg" />
   <link rel="apple-touch-icon" href="./logo.png.jpg" />
+  <link rel="preload" as="image" href="./course-bg.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -20,13 +21,12 @@
   </script>
   <style>
     body { font-family: 'Cairo', sans-serif; }
-    .bg-overlay { transition: background-image 0.4s ease; }
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
 
   <!-- نافذة الفولدرات الفرعية داخل الزرار المجمّع -->
-  <div id="subFoldersModal" onclick="closeModal('subFoldersModal')" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="subFoldersModal" onclick="closeModal('subFoldersModal')" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
@@ -40,10 +40,10 @@
   </div>
 
   <!-- عارض المعاينة الداخلي لملفات وفولدرات Google Drive (ذهبي في الحالتين) -->
-  <div id="driveViewerModal" onclick="closeDriveViewer()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+  <div id="driveViewerModal" onclick="closeDriveViewer()" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-2 sm:p-5">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-start justify-between gap-3 bg-slate-50 dark:bg-slate-900/95">
-        <div class="flex-1 min-w-[220px] bg-white/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-start justify-between gap-3 bg-slate-50 dark:bg-slate-900">
+        <div class="flex-1 min-w-[220px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2">
           <h3 id="driveViewerTitle" class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-100 whitespace-normal break-words leading-snug">معاينة الملفات</h3>
           <p id="driveViewerSubtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 whitespace-normal break-words leading-relaxed mt-0.5"></p>
         </div>
@@ -68,7 +68,7 @@
   </div>
 
   <!-- نافذة ملحوظة ديناميكية قابلة للتخصيص بالكامل -->
-  <div id="popupNoticeModal" onclick="dismissPopupNotice()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="popupNoticeModal" onclick="dismissPopupNotice()" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
     <div id="popupNoticeCard" onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-amber-400/60 text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl transition">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -96,11 +96,11 @@
     <div id="toastActionWrap" class="pt-1"></div>
   </div>
 
-  <!-- خلفية الصفحة القابلة للتغيير -->
+  <!-- خلفية الصفحة الموحدة -->
   <div id="pageBg" class="fixed inset-0 -z-10 bg-cover bg-center opacity-20 pointer-events-none"></div>
 
   <!-- الشريط العلوي -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div id="siteBadge" class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700">
@@ -183,7 +183,7 @@
   </footer>
 
   <!-- نافذة إعدادات العداد التنازلي للفاينل -->
-  <div id="countdownModal" onclick="closeModal('countdownModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="countdownModal" onclick="closeModal('countdownModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">إعدادات عداد الفاينل</h3>
       <div class="space-y-3 text-sm">
@@ -210,23 +210,21 @@
     </div>
   </div>
 
-  <!-- نافذة تغيير خلفية الموقع -->
-  <div id="bgModal" onclick="closeModal('bgModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- نافذة تغيير خلفية الموقع الموحدة -->
+  <div id="bgModal" onclick="closeModal('bgModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">تغيير خلفية الموقع</h3>
+      <h3 class="font-extrabold text-lg">تغيير خلفية الموقع (صورة واحدة)</h3>
       <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+        <button onclick="setSiteBg('./course-bg.jpg')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">الصورة الموحدة الافتراضية</button>
         <button onclick="setSiteBg('')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">بدون صورة</button>
-        <button onclick="setSiteBg('linear-gradient(135deg, #f59e0b 0%, #78350f 100%)')" class="p-3 rounded-xl border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25">خلفية ذهبية</button>
-        <button onclick="setSiteBg('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">خلفية تقنية</button>
-        <button onclick="setSiteBg('https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1200&q=80')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">خلفية هندسية</button>
       </div>
       <div class="space-y-2 text-sm">
-        <label class="block font-bold">ارفع صورة خلفية من جهازك:</label>
+        <label class="block font-bold">ارفع صورة خلفية واحدة من جهازك:</label>
         <input id="customBgFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'customBgUrl', 960, 0.65)"
           class="w-full text-xs file:mr-0 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-slate-800 file:text-white" />
         <label class="block font-bold pt-1">أو ضع رابط صورة مخصصة:</label>
         <div class="flex gap-2">
-          <input id="customBgUrl" type="text" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <input id="customBgUrl" type="text" placeholder="./course-bg.jpg أو https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
           <button onclick="setSiteBg(document.getElementById('customBgUrl').value)" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">تطبيق</button>
         </div>
       </div>
@@ -236,8 +234,8 @@
     </div>
   </div>
 
-  <!-- تعديل ملحوظة المكان بالكامل (العنوان، النص، الزرار، الطابع، التفعيل) -->
-  <div id="noticeEditorModal" onclick="closeModal('noticeEditorModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- تعديل ملحوظة المكان بالكامل -->
+  <div id="noticeEditorModal" onclick="closeModal('noticeEditorModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <div><h3 class="font-extrabold text-lg">تعديل ملحوظة المكان بالكامل</h3><p id="noticeEditorTargetLabel" class="text-xs text-slate-500 mt-1"></p></div>
       <div class="space-y-2.5 text-sm">
@@ -279,7 +277,8 @@
     </div>
   </div>
 
-  <div id="footerModal" onclick="closeModal('footerModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- باقي النوافذ -->
+  <div id="footerModal" onclick="closeModal('footerModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">تعديل الهامش السفلي</h3>
       <textarea id="footerInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
@@ -290,7 +289,7 @@
     </div>
   </div>
 
-  <div id="levelAdminsModal" onclick="closeModal('levelAdminsModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="levelAdminsModal" onclick="closeModal('levelAdminsModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">إدارة أدمن المستويات</h3>
       <div id="levelAdminsList" class="space-y-3 text-sm"></div>
@@ -301,7 +300,7 @@
     </div>
   </div>
 
-  <div id="taskModal" onclick="closeModal('taskModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="taskModal" onclick="closeModal('taskModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 id="taskModalTitle" class="font-extrabold text-lg">إضافة مهمة جديدة</h3>
       <input type="hidden" id="editTaskId" />
@@ -317,14 +316,14 @@
     </div>
   </div>
 
-  <div id="levelNoticesModal" onclick="closeModal('levelNoticesModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="levelNoticesModal" onclick="closeModal('levelNoticesModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2"><h3 id="noticesModalTitle" class="font-extrabold text-lg">إشعارات المستوى</h3><button type="button" onclick="closeModal('levelNoticesModal')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">✕</button></div>
       <div id="noticesModalList" class="space-y-2.5 text-sm"></div>
     </div>
   </div>
 
-  <div id="broadcastModal" onclick="closeModal('broadcastModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="broadcastModal" onclick="closeModal('broadcastModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">إرسال إشعار لمستوى محدد</h3>
       <div class="space-y-3 text-sm">
@@ -338,7 +337,7 @@
     </div>
   </div>
 
-  <div id="addLevelModal" onclick="closeModal('addLevelModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="addLevelModal" onclick="closeModal('addLevelModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">إضافة مستوى جديد</h3>
       <div class="space-y-3 text-sm">
@@ -352,7 +351,7 @@
     </div>
   </div>
 
-  <div id="addTermModal" onclick="closeModal('addTermModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="addTermModal" onclick="closeModal('addTermModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 class="font-extrabold text-lg">إضافة ترم جديد</h3>
       <div class="space-y-3 text-sm">
@@ -366,7 +365,7 @@
     </div>
   </div>
 
-  <div id="editNodeModal" onclick="closeModal('editNodeModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="editNodeModal" onclick="closeModal('editNodeModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
       <h3 id="editNodeModalTitle" class="font-extrabold text-lg">تعديل الاسم</h3>
       <input type="hidden" id="editNodeType" /><input type="hidden" id="editNodeLevelId" /><input type="hidden" id="editNodeTermId" />
@@ -381,7 +380,7 @@
     </div>
   </div>
 
-  <div id="editCourseModal" onclick="closeModal('editCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="editCourseModal" onclick="closeModal('editCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">تعديل بيانات المادة</h3>
       <input type="hidden" id="editCourseId" />
@@ -398,8 +397,8 @@
     </div>
   </div>
 
-  <!-- تعديل زرار التقسيمة (رابط مباشر أو قائمة فولدرات فرعية) -->
-  <div id="editButtonModal" onclick="closeModal('editButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- تعديل زرار التقسيمة -->
+  <div id="editButtonModal" onclick="closeModal('editButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">تعديل زرار التقسيمة</h3>
       <input type="hidden" id="editBtnCourseId" /><input type="hidden" id="editBtnIndex" />
@@ -415,7 +414,7 @@
         <div id="editBtnLinkWrap">
           <input id="editBtnUrl" type="url" placeholder="رابط Google Drive" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
-        <div id="editBtnFoldersWrap" class="hidden space-y-2.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+        <div id="editBtnFoldersWrap" class="hidden space-y-2.5 bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold">الأيقونات / الفولدرات الفرعية</span>
             <button type="button" onclick="addSubFolderRow('edit')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">+ إضافة أيقونة</button>
@@ -430,7 +429,7 @@
     </div>
   </div>
 
-  <div id="headerModal" onclick="closeModal('headerModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="headerModal" onclick="closeModal('headerModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">تعديل العنوان والشعار</h3>
       <div class="space-y-3 text-sm">
@@ -446,7 +445,7 @@
     </div>
   </div>
 
-  <div id="addCourseModal" onclick="closeModal('addCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="addCourseModal" onclick="closeModal('addCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">إضافة مادة جديدة</h3>
       <div class="space-y-3 text-sm">
@@ -466,8 +465,8 @@
     </div>
   </div>
 
-  <!-- إضافة زرار تقسيمة جديد (رابط مباشر أو قائمة فولدرات فرعية) -->
-  <div id="addButtonModal" onclick="closeModal('addButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- إضافة زرار تقسيمة جديد -->
+  <div id="addButtonModal" onclick="closeModal('addButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">إضافة زرار تقسيمة جديد</h3>
       <input type="hidden" id="targetCourseId" />
@@ -483,7 +482,7 @@
         <div id="addBtnLinkWrap">
           <input id="newBtnUrl" type="url" placeholder="رابط Google Drive" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         </div>
-        <div id="addBtnFoldersWrap" class="hidden space-y-2.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+        <div id="addBtnFoldersWrap" class="hidden space-y-2.5 bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold">الأيقونات / الفولدرات الفرعية</span>
             <button type="button" onclick="addSubFolderRow('add')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">+ إضافة أيقونة</button>
@@ -509,7 +508,8 @@
     const POPUP_SEEN_KEY = "mte_seen_popups_v1";
     const CACHE_KEY = "mte_cached_levels_v1";
 
-    const IMG_ELEC = "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80";
+    // صورة واحدة موحدة لكروت المواد ومنع ومضة الأزرق الغامق
+    const SINGLE_COURSE_BG = "./course-bg.jpg";
     const DEFAULT_HEADER = { title: "قسم ميكاترونيكس", badge: "م", logoUrl: "./logo.png.jpg" };
 
     // جدول امتحانات الفاينل - المستوى الأول (2026/2027) بنفس ترتيب الجدول
@@ -544,7 +544,7 @@
     function applyCountdownFloatingPos(card) {
       if (!card) return;
       if (countdownConfig.x !== null && countdownConfig.y !== null) {
-        card.className = "fixed z-40 rounded-2xl bg-amber-500/15 dark:bg-amber-500/15 border-2 border-amber-400/70 shadow-2xl backdrop-blur-md transition flex flex-col justify-between gap-2 select-none";
+        card.className = "fixed z-40 rounded-2xl bg-amber-500/15 dark:bg-amber-500/15 border-2 border-amber-400/70 shadow-2xl transition flex flex-col justify-between gap-2 select-none";
         card.style.left = `${Math.min(90, Math.max(10, Number(countdownConfig.x)))}%`;
         card.style.top = `${Math.min(90, Math.max(10, Number(countdownConfig.y)))}%`;
         card.style.transform = "translate(-50%, -50%)";
@@ -664,7 +664,7 @@
     }
 
     function makeCourse(id, name, code, coverImg) {
-      return { id, name, code, coverImg, buttons: [
+      return { id, name, code, coverImg: SINGLE_COURSE_BG, buttons: [
         { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com", subFolders: [] },
         { label: "📝 الشيتات والحلول", url: "https://drive.google.com", subFolders: [] },
         { label: "🔬 المعمل والشفوي والملخصات", url: "https://drive.google.com", subFolders: [] }
@@ -672,13 +672,13 @@
     }
     function createBylawHierarchy() {
       return [{ id: "level-1", name: "المستوى الأول", subtitle: "السنة الأولى - برنامج هندسة الميكاترونيات والأتمتة", hidden: false, notices: [], popupNotice: null,
-        terms: [{ id: "term-1", name: "الترم الأول", popupNotice: null, courses: [makeCourse(204, "هندسة كهربية - Electrical Engineering", "EPE 111", IMG_ELEC)] }, { id: "term-2", name: "الترم الثاني", popupNotice: null, courses: [] }]
+        terms: [{ id: "term-1", name: "الترم الأول", popupNotice: null, courses: [makeCourse(204, "هندسة كهربية - Electrical Engineering", "EPE 111", SINGLE_COURSE_BG)] }, { id: "term-2", name: "الترم الثاني", popupNotice: null, courses: [] }]
       }];
     }
 
     let isSuperAdmin = false, adminLevelId = null, levelAdmins = {};
     let selectedLevelId = null, selectedTermId = null, hierarchy = [], isInitialLoading = true;
-    let headerData = { ...DEFAULT_HEADER }, savedBg = '', tasks = [], homeNotice = null, footerNote = '', activePopupKey = null;
+    let headerData = { ...DEFAULT_HEADER }, savedBg = SINGLE_COURSE_BG, tasks = [], homeNotice = null, footerNote = '', activePopupKey = null;
 
     function initTheme() { const saved = localStorage.getItem(THEME_STORAGE_KEY); document.documentElement.classList.toggle("dark", saved !== "light"); }
     function toggleDarkMode() { const isDark = document.documentElement.classList.toggle("dark"); localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light"); }
@@ -689,7 +689,6 @@
     function applySavedBg() {
       const bgEl = document.getElementById('pageBg'), val = (savedBg || '').trim();
       if (!val) { bgEl.style.backgroundImage = 'none'; bgEl.style.background = 'none'; }
-      else if (val.startsWith('linear-gradient') || val.startsWith('radial-gradient')) { bgEl.style.backgroundImage = 'none'; bgEl.style.background = val; }
       else { bgEl.style.background = 'none'; bgEl.style.backgroundImage = `url('${val}')`; }
     }
 
@@ -701,7 +700,7 @@
       if (!Array.isArray(rawLevels)) return createBylawHierarchy();
       return rawLevels.map((lvl, idx) => ({ id: lvl.id || `level-${idx}`, name: lvl.name || `المستوى ${idx}`, subtitle: lvl.subtitle || "", hidden: Boolean(lvl.hidden), notices: Array.isArray(lvl.notices) ? lvl.notices : [], popupNotice: lvl.popupNotice || null,
         terms: Array.isArray(lvl.terms) ? lvl.terms.map((t, tIdx) => ({ id: t.id || `term-${tIdx + 1}`, name: t.name || `الترم ${tIdx + 1}`, popupNotice: t.popupNotice || null,
-          courses: Array.isArray(t.courses) ? t.courses.map(c => ({ ...c, buttons: Array.isArray(c.buttons) ? c.buttons.map(b => ({ ...b, subFolders: Array.isArray(b.subFolders) ? b.subFolders : [] })) : [] })) : []
+          courses: Array.isArray(t.courses) ? t.courses.map(c => ({ ...c, coverImg: SINGLE_COURSE_BG, buttons: Array.isArray(c.buttons) ? c.buttons.map(b => ({ ...b, subFolders: Array.isArray(b.subFolders) ? b.subFolders : [] })) : [] })) : []
         })) : []
       }));
     }
@@ -741,17 +740,22 @@
     async function loadFromCloud() {
       try {
         setSyncStatus("جاري تحميل البيانات...");
+        const prevSig = JSON.stringify(hierarchy);
         const res = await fetch(`${BIN_URL}/latest`, { headers: { "X-Master-Key": MASTER_KEY } });
         if (!res.ok) throw new Error();
         const { record = {} } = await res.json();
-        hierarchy = normalizeHierarchy(record.levels || []);
+        const nextHierarchy = normalizeHierarchy(record.levels || []);
+        const changed = JSON.stringify(nextHierarchy) !== prevSig;
+        hierarchy = nextHierarchy;
         localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
         headerData = { ...DEFAULT_HEADER, ...(record.header || {}) };
-        savedBg = record.bg || ''; tasks = Array.isArray(record.tasks) ? record.tasks : [];
+        savedBg = record.bg || SINGLE_COURSE_BG;
+        tasks = Array.isArray(record.tasks) ? record.tasks : [];
         levelAdmins = record.levelAdmins || {}; homeNotice = record.homeNotice || null; footerNote = record.footerNote || '';
         if (record.countdownConfig) countdownConfig = { ...countdownConfig, ...record.countdownConfig };
         isInitialLoading = false;
-        applyHeader(); applySavedBg(); applyFooter(); renderView();
+        applyHeader(); applySavedBg(); applyFooter();
+        if (changed) renderView();
         setSyncStatus("متصل بالسحابة ✓");
       } catch {
         if (!hierarchy.length) hierarchy = createBylawHierarchy();
@@ -798,10 +802,7 @@
     }
 
     function applyNoticeTheme(theme) {
-      const card = document.getElementById("popupNoticeCard");
-      const dot = document.getElementById("popupNoticeDot");
-      const title = document.getElementById("popupNoticeScope");
-      const btn = document.getElementById("popupNoticeCloseBtn");
+      const card = document.getElementById("popupNoticeCard"), dot = document.getElementById("popupNoticeDot"), title = document.getElementById("popupNoticeScope"), btn = document.getElementById("popupNoticeCloseBtn");
       const map = {
         blue: ["border-blue-400/60", "bg-blue-500", "text-blue-600 dark:text-blue-300", "bg-blue-600 text-white hover:bg-blue-500"],
         rose: ["border-rose-400/60", "bg-rose-500", "text-rose-600 dark:text-rose-300", "bg-rose-600 text-white hover:bg-rose-500"],
@@ -852,14 +853,7 @@
     async function saveCurrentScopeNotice() {
       const text = document.getElementById("noticeEditorInput").value.trim();
       if (!text) return alert("اكتب نص الملحوظة الأول.");
-      getCurrentNoticeScope().set({
-        enabled: document.getElementById("noticeEnabledInput").checked,
-        title: document.getElementById("noticeTitleInput").value.trim(),
-        text,
-        btnText: document.getElementById("noticeBtnTextInput").value.trim() || "OK",
-        theme: document.getElementById("noticeThemeInput").value || "amber",
-        updatedAt: Date.now()
-      });
+      getCurrentNoticeScope().set({ enabled: document.getElementById("noticeEnabledInput").checked, title: document.getElementById("noticeTitleInput").value.trim(), text, btnText: document.getElementById("noticeBtnTextInput").value.trim() || "OK", theme: document.getElementById("noticeThemeInput").value || "amber", updatedAt: Date.now() });
       closeModal("noticeEditorModal"); await saveData(); maybeShowScopePopupNotice();
     }
     async function clearCurrentScopeNotice() { getCurrentNoticeScope().set(null); closeModal("noticeEditorModal"); await saveData(); }
@@ -896,46 +890,15 @@
     function populateLevelSelect() { const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId); const sel = document.getElementById('modalLevelSelect'); sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join(''); sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; populateTermSelect(); }
     function populateTermSelect() { const lvl = hierarchy.find(l => l.id === document.getElementById('modalLevelSelect').value); const sel = document.getElementById('modalTermSelect'); sel.innerHTML = (lvl && lvl.terms || []).map(t => `<option value="${t.id}">${t.name}</option>`).join(''); if (selectedTermId && (lvl.terms || []).some(t => t.id === selectedTermId)) sel.value = selectedTermId; }
     function openAddCourseModal() { populateLevelSelect(); document.getElementById('addCourseModal').classList.remove('hidden'); }
-    async function saveNewCourse() { const lvlId = document.getElementById('modalLevelSelect').value, termId = document.getElementById('modalTermSelect').value, name = document.getElementById('newCourseName').value.trim(); if (!canManageLevel(lvlId) || !name) return; const term = hierarchy.find(l => l.id === lvlId).terms.find(t => t.id === termId); const firstLabel = document.getElementById('firstBtnLabel').value.trim(), firstUrl = document.getElementById('firstBtnUrl').value.trim() || 'https://drive.google.com'; term.courses.push({ id: Date.now(), name, code: document.getElementById('newCourseCode').value.trim() || 'NEW', coverImg: document.getElementById('newCourseImg').value.trim(), buttons: firstLabel ? [{ label: firstLabel, url: firstUrl, subFolders: [] }] : [] }); selectedLevelId = lvlId; selectedTermId = termId; closeModal('addCourseModal'); renderView(); await saveData(); }
-    function openEditCourseModal(id) { const c = getCurrentTerm().courses.find(x => x.id === id); document.getElementById('editCourseId').value = c.id; document.getElementById('editCourseName').value = c.name; document.getElementById('editCourseCode').value = c.code; document.getElementById('editCourseImg').value = c.coverImg || ''; document.getElementById('editCourseModal').classList.remove('hidden'); }
-    async function saveCourseEdit() { const id = Number(document.getElementById('editCourseId').value), c = getCurrentTerm().courses.find(x => x.id === id); c.name = document.getElementById('editCourseName').value.trim() || c.name; c.code = document.getElementById('editCourseCode').value.trim() || c.code; c.coverImg = document.getElementById('editCourseImg').value.trim(); closeModal('editCourseModal'); renderView(); await saveData(); }
+    async function saveNewCourse() { const lvlId = document.getElementById('modalLevelSelect').value, termId = document.getElementById('modalTermSelect').value, name = document.getElementById('newCourseName').value.trim(); if (!canManageLevel(lvlId) || !name) return; const term = hierarchy.find(l => l.id === lvlId).terms.find(t => t.id === termId); const firstLabel = document.getElementById('firstBtnLabel').value.trim(), firstUrl = document.getElementById('firstBtnUrl').value.trim() || 'https://drive.google.com'; term.courses.push({ id: Date.now(), name, code: document.getElementById('newCourseCode').value.trim() || 'NEW', coverImg: SINGLE_COURSE_BG, buttons: firstLabel ? [{ label: firstLabel, url: firstUrl, subFolders: [] }] : [] }); selectedLevelId = lvlId; selectedTermId = termId; closeModal('addCourseModal'); renderView(); await saveData(); }
+    function openEditCourseModal(id) { const c = getCurrentTerm().courses.find(x => x.id === id); document.getElementById('editCourseId').value = c.id; document.getElementById('editCourseName').value = c.name; document.getElementById('editCourseCode').value = c.code; document.getElementById('editCourseImg').value = SINGLE_COURSE_BG; document.getElementById('editCourseModal').classList.remove('hidden'); }
+    async function saveCourseEdit() { const id = Number(document.getElementById('editCourseId').value), c = getCurrentTerm().courses.find(x => x.id === id); c.name = document.getElementById('editCourseName').value.trim() || c.name; c.code = document.getElementById('editCourseCode').value.trim() || c.code; c.coverImg = SINGLE_COURSE_BG; closeModal('editCourseModal'); renderView(); await saveData(); }
     async function deleteCourse(id) { if (!confirm('حذف المادة؟')) return; const term = getCurrentTerm(); term.courses = term.courses.filter(c => c.id !== id); renderView(); await saveData(); }
 
-    function openAddButtonModal(courseId) {
-      document.getElementById('targetCourseId').value = courseId;
-      document.getElementById('newBtnLabel').value = '';
-      document.getElementById('newBtnUrl').value = '';
-      document.getElementById('newBtnMode').value = 'link';
-      document.getElementById('addSubFoldersRows').innerHTML = '';
-      toggleButtonModeInputs('add');
-      document.getElementById('addButtonModal').classList.remove('hidden');
-    }
-    async function saveNewButton() {
-      const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('targetCourseId').value)), label = document.getElementById('newBtnLabel').value.trim();
-      if (!c || !label) return;
-      const mode = document.getElementById('newBtnMode').value;
-      const subFolders = mode === 'folders' ? collectSubFolders('add') : [];
-      c.buttons.push({ label, url: document.getElementById('newBtnUrl').value.trim() || 'https://drive.google.com', subFolders });
-      closeModal('addButtonModal'); renderView(); await saveData();
-    }
-    function openEditButtonModal(courseId, idx) {
-      const b = getCurrentTerm().courses.find(x => x.id === courseId).buttons[idx];
-      document.getElementById('editBtnCourseId').value = courseId; document.getElementById('editBtnIndex').value = idx;
-      document.getElementById('editBtnLabel').value = b.label; document.getElementById('editBtnUrl').value = b.url || '';
-      const hasFolders = Array.isArray(b.subFolders) && b.subFolders.length > 0;
-      document.getElementById('editBtnMode').value = hasFolders ? 'folders' : 'link';
-      const container = document.getElementById('editSubFoldersRows'); container.innerHTML = '';
-      if (hasFolders) b.subFolders.forEach(sf => addSubFolderRow('edit', sf.label, sf.url));
-      toggleButtonModeInputs('edit');
-      document.getElementById('editButtonModal').classList.remove('hidden');
-    }
-    async function saveButtonEdit() {
-      const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('editBtnCourseId').value)), idx = Number(document.getElementById('editBtnIndex').value);
-      const mode = document.getElementById('editBtnMode').value;
-      const subFolders = mode === 'folders' ? collectSubFolders('edit') : [];
-      c.buttons[idx] = { label: document.getElementById('editBtnLabel').value.trim() || c.buttons[idx].label, url: document.getElementById('editBtnUrl').value.trim() || c.buttons[idx].url || 'https://drive.google.com', subFolders };
-      closeModal('editButtonModal'); renderView(); await saveData();
-    }
+    function openAddButtonModal(courseId) { document.getElementById('targetCourseId').value = courseId; document.getElementById('newBtnLabel').value = ''; document.getElementById('newBtnUrl').value = ''; document.getElementById('newBtnMode').value = 'link'; document.getElementById('addSubFoldersRows').innerHTML = ''; toggleButtonModeInputs('add'); document.getElementById('addButtonModal').classList.remove('hidden'); }
+    async function saveNewButton() { const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('targetCourseId').value)), label = document.getElementById('newBtnLabel').value.trim(); if (!c || !label) return; const mode = document.getElementById('newBtnMode').value; const subFolders = mode === 'folders' ? collectSubFolders('add') : []; c.buttons.push({ label, url: document.getElementById('newBtnUrl').value.trim() || 'https://drive.google.com', subFolders }); closeModal('addButtonModal'); renderView(); await saveData(); }
+    function openEditButtonModal(courseId, idx) { const b = getCurrentTerm().courses.find(x => x.id === courseId).buttons[idx]; document.getElementById('editBtnCourseId').value = courseId; document.getElementById('editBtnIndex').value = idx; document.getElementById('editBtnLabel').value = b.label; document.getElementById('editBtnUrl').value = b.url || ''; const hasFolders = Array.isArray(b.subFolders) && b.subFolders.length > 0; document.getElementById('editBtnMode').value = hasFolders ? 'folders' : 'link'; const container = document.getElementById('editSubFoldersRows'); container.innerHTML = ''; if (hasFolders) b.subFolders.forEach(sf => addSubFolderRow('edit', sf.label, sf.url)); toggleButtonModeInputs('edit'); document.getElementById('editButtonModal').classList.remove('hidden'); }
+    async function saveButtonEdit() { const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('editBtnCourseId').value)), idx = Number(document.getElementById('editBtnIndex').value); const mode = document.getElementById('editBtnMode').value; const subFolders = mode === 'folders' ? collectSubFolders('edit') : []; c.buttons[idx] = { label: document.getElementById('editBtnLabel').value.trim() || c.buttons[idx].label, url: document.getElementById('editBtnUrl').value.trim() || c.buttons[idx].url || 'https://drive.google.com', subFolders }; closeModal('editButtonModal'); renderView(); await saveData(); }
     async function deleteButton(courseId, idx) { const c = getCurrentTerm().courses.find(x => x.id === courseId); c.buttons.splice(idx, 1); renderView(); await saveData(); }
 
     function openHeaderModal() { if (!isSuperAdmin) return; document.getElementById('editSiteTitle').value = headerData.title || ''; document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || ''; document.getElementById('editSiteBadge').value = headerData.badge || ''; document.getElementById('headerModal').classList.remove('hidden'); }
@@ -988,7 +951,7 @@
       searchWrap.classList.remove('hidden'); grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       (term.courses || []).filter(c => (c.name || '').toLowerCase().includes(q) || (c.code || '').toLowerCase().includes(q)).forEach(c => {
-        const coverStyle = c.coverImg ? `background-image: linear-gradient(to top, rgba(15,23,42,0.92), rgba(15,23,42,0.45)), url('${c.coverImg}');` : `background: linear-gradient(135deg, #1e3a8a, #0f172a);`;
+        const coverStyle = `background-color: #0f172a; background-image: linear-gradient(to top, rgba(15,23,42,0.92), rgba(15,23,42,0.45)), url('${SINGLE_COURSE_BG}');`;
         const btns = (c.buttons || []).map((b, i) => {
           const hasFolders = Array.isArray(b.subFolders) && b.subFolders.length > 0;
           return `<div class="flex items-center gap-1.5"><button type="button" onclick="openCourseButton(event, ${c.id}, ${i})" class="flex-1 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-blue-500 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition"><span class="truncate">${b.label}</span><span class="text-[11px] ${hasFolders ? 'text-amber-500' : 'text-blue-500'}">${hasFolders ? `فولدرات (${b.subFolders.length})` : 'معاينة'}</span></button>${editable ? `<button onclick="openEditButtonModal(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteButton(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-red-600/20 text-xs">✕</button>` : ''}</div>`;
