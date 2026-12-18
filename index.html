@@ -25,7 +25,13 @@
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
 
-  <!-- عارض المعاينة الداخلي لملفات وفولدرات Google Drive -->
+  <!-- عداد الزوار (قابل للسحب للأدمن العام فقط ويُحفظ مكانه على JSONBin) -->
+  <div id="viewsBadge"
+    class="hidden fixed z-40 px-3 py-1.5 rounded-xl bg-slate-900/90 text-slate-100 border border-slate-700 text-xs font-extrabold shadow-lg backdrop-blur-sm select-none">
+    👁️ <span id="viewsCountText">0</span>
+  </div>
+
+  <!-- عارض المعاينة الداخلي لملفات وفولدرات Google Drive (#list view) -->
   <div id="driveViewerModal" onclick="closeDriveViewer()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/95">
@@ -43,7 +49,7 @@
           </button>
         </div>
       </div>
-      <div class="relative flex-1 bg-slate-100 dark:bg-slate-950">
+      <div class="relative flex-1 bg-white dark:bg-slate-950">
         <div id="driveViewerLoader" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-500 dark:text-slate-400 pointer-events-none">
           جاري تحميل المعاينة...
         </div>
@@ -134,7 +140,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="adminPanelTitle" class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم admin</h2>
-          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">إضافة وتعديل وحذف وإخفاء المستويات والمهام ورفع صور مباشرة وإرسال إشعارات.</p>
+          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">إضافة وتعديل وحذف وإخفاء المستويات والمهام وملحوظة المكان والهامش السفلي.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 shadow transition">
@@ -181,7 +187,7 @@
     </div>
 
     <!-- منطقة العرض الديناميكية (المستويات / الترمات / المواد) -->
-    <div id="viewGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
+    <div id="viewGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-4"></div>
   </main>
 
   <!-- الهامش السفلي (قابل للتعديل من لوحة الأدمن) -->
@@ -542,6 +548,8 @@
     const SEEN_STORAGE_KEY = "mte_seen_level_signatures_v2";
     const THEME_STORAGE_KEY = "mte_theme_mode_v1";
     const POPUP_SEEN_KEY = "mte_seen_popups_v1";
+    const CACHE_KEY = "mte_cached_levels_v1";
+    const VISIT_SESSION_KEY = "mte_visit_counted_v1";
 
     const IMG_MATH = "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80";
     const IMG_MECH = "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80";
@@ -561,7 +569,7 @@
       const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
       if (fileMatch) return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
       const folderMatch = url.match(/folders\/([a-zA-Z0-9_-]+)/);
-      if (folderMatch) return `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#grid`;
+      if (folderMatch) return `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list`;
       return url;
     }
 
@@ -790,13 +798,21 @@
 
     let selectedLevelId = null;
     let selectedTermId = null;
-    let hierarchy = createBylawHierarchy();
+    let hierarchy = [];
+    let isInitialLoading = true;
     let headerData = { ...DEFAULT_HEADER };
     let savedBg = '';
     let tasks = [];
     let homeNotice = null;
     let footerNote = '';
     let activePopupKey = null;
+
+    let viewsConfig = {
+      enabled: true,
+      count: 0,
+      x: 90,
+      y: 92
+    };
 
     function initTheme() {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -810,6 +826,26 @@
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle("dark");
       localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+    }
+
+    function loadCachedHierarchy() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          hierarchy = normalizeHierarchy(parsed);
+          isInitialLoading = false;
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    function saveCachedHierarchy(levels) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(levels));
+      } catch {}
     }
 
     function canManageLevel(levelId) {
@@ -826,6 +862,72 @@
       return lvl ? lvl.name : adminLevelId;
     }
 
+    function applyViewsBadge() {
+      const badge = document.getElementById("viewsBadge");
+      const countEl = document.getElementById("viewsCountText");
+      if (!badge || !countEl) return;
+
+      countEl.textContent = Number(viewsConfig.count || 0).toLocaleString("ar-EG");
+
+      if (!viewsConfig.enabled || isInitialLoading) {
+        badge.classList.add("hidden");
+        return;
+      }
+
+      badge.classList.remove("hidden");
+      const x = Math.min(95, Math.max(5, Number(viewsConfig.x) || 90));
+      const y = Math.min(95, Math.max(5, Number(viewsConfig.y) || 92));
+      badge.style.left = `${x}%`;
+      badge.style.top = `${y}%`;
+      badge.style.transform = "translate(-50%, -50%)";
+      badge.style.cursor = isSuperAdmin ? "grab" : "default";
+      badge.style.touchAction = isSuperAdmin ? "none" : "auto";
+      badge.title = isSuperAdmin ? "اسحب لتغيير مكان العداد (للأدمن العام فقط)" : "عدد زيارات المنصة";
+    }
+
+    function initViewsDrag() {
+      const badge = document.getElementById("viewsBadge");
+      if (!badge) return;
+
+      let dragging = false;
+
+      badge.addEventListener("pointerdown", (e) => {
+        if (!isSuperAdmin) return;
+        dragging = true;
+        badge.setPointerCapture(e.pointerId);
+        badge.style.cursor = "grabbing";
+      });
+
+      badge.addEventListener("pointermove", (e) => {
+        if (!dragging || !isSuperAdmin) return;
+        const xPct = Math.min(95, Math.max(5, (e.clientX / window.innerWidth) * 100));
+        const yPct = Math.min(95, Math.max(5, (e.clientY / window.innerHeight) * 100));
+        viewsConfig.x = Number(xPct.toFixed(1));
+        viewsConfig.y = Number(yPct.toFixed(1));
+        badge.style.left = `${viewsConfig.x}%`;
+        badge.style.top = `${viewsConfig.y}%`;
+      });
+
+      const endDrag = async () => {
+        if (!dragging) return;
+        dragging = false;
+        if (!isSuperAdmin) return;
+        badge.style.cursor = "grab";
+        await saveData();
+      };
+
+      badge.addEventListener("pointerup", endDrag);
+      badge.addEventListener("pointercancel", endDrag);
+    }
+
+    async function trackSessionVisitOnce() {
+      if (sessionStorage.getItem(VISIT_SESSION_KEY)) return;
+      sessionStorage.setItem(VISIT_SESSION_KEY, "1");
+      viewsConfig.count = Number(viewsConfig.count || 0) + 1;
+      applyViewsBadge();
+      await saveData();
+    }
+
     function updateAdminToolbarUI() {
       const btn = document.getElementById('adminToggleBtn');
       const toolbar = document.getElementById('adminToolbar');
@@ -836,6 +938,7 @@
         btn.textContent = 'admin';
         btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-sm font-bold hover:bg-amber-500/25 transition';
         toolbar.classList.add('hidden');
+        applyViewsBadge();
         return;
       }
 
@@ -843,7 +946,7 @@
       if (isSuperAdmin) {
         btn.textContent = 'admin ✓ (عام)';
         btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 text-white border border-amber-500 text-sm font-bold shadow transition';
-        title.textContent = 'لوحة تحكم الأدمن العام (صلاحية كاملة)';
+        title.textContent = 'لوحة تحكم الأدمن العام (صلاحية كاملة — يمكنك سحب عداد الزوار)';
         superOnlyIds.forEach(id => {
           const el = document.getElementById(id);
           if (el) el.classList.remove('hidden');
@@ -858,6 +961,7 @@
           if (el) el.classList.add('hidden');
         });
       }
+      applyViewsBadge();
     }
 
     function getCurrentNoticeScope() {
@@ -900,6 +1004,7 @@
     }
 
     function maybeShowScopePopupNotice() {
+      if (isInitialLoading) return;
       const scope = getCurrentNoticeScope();
       const notice = scope.get();
       const modal = document.getElementById("popupNoticeModal");
@@ -1329,7 +1434,7 @@
       const badge = document.getElementById('tasksCountBadge');
       if (!section || !list || !badge) return;
 
-      if (!selectedLevelId) {
+      if (!selectedLevelId || isInitialLoading) {
         section.classList.add('hidden');
         return;
       }
@@ -1472,6 +1577,7 @@
         const record = data && data.record && typeof data.record === 'object' ? data.record : {};
 
         hierarchy = Array.isArray(record.levels) ? normalizeHierarchy(record.levels) : createBylawHierarchy();
+        saveCachedHierarchy(hierarchy);
 
         headerData = {
           title: (record.header && record.header.title) || DEFAULT_HEADER.title,
@@ -1485,17 +1591,34 @@
         homeNotice = (record.homeNotice && typeof record.homeNotice === 'object') ? record.homeNotice : null;
         footerNote = typeof record.footerNote === 'string' ? record.footerNote : '';
 
+        if (record.viewsConfig && typeof record.viewsConfig === 'object') {
+          viewsConfig = {
+            enabled: record.viewsConfig.enabled !== false,
+            count: Number(record.viewsConfig.count) || 0,
+            x: Number(record.viewsConfig.x) || 90,
+            y: Number(record.viewsConfig.y) || 92
+          };
+        }
+
+        isInitialLoading = false;
         applyHeader();
         applySavedBg();
         applyFooter();
+        applyViewsBadge();
         renderView();
         checkSubscribedLevelUpdates();
         setSyncStatus("متصل بالسحابة ✓");
+        trackSessionVisitOnce();
       } catch (err) {
         console.error(err);
+        if (!hierarchy.length) {
+          hierarchy = createBylawHierarchy();
+        }
+        isInitialLoading = false;
         applyHeader();
         applySavedBg();
         applyFooter();
+        applyViewsBadge();
         renderView();
         setSyncStatus("تعذر التزامن - وضع محلي", true);
       }
@@ -1517,10 +1640,12 @@
             tasks: tasks,
             levelAdmins: levelAdmins,
             homeNotice: homeNotice,
-            footerNote: footerNote
+            footerNote: footerNote,
+            viewsConfig: viewsConfig
           })
         });
         if (!res.ok) throw new Error("فشل الحفظ على السحابة");
+        saveCachedHierarchy(hierarchy);
         setSyncStatus("تم الحفظ للدفعة ✓");
       } catch (err) {
         console.error(err);
@@ -1625,7 +1750,7 @@
       if (isSuperAdmin) {
         if (currentLevel && currentTerm) hint.textContent = `الأدمن العام داخل: ${currentLevel.name} ← ${currentTerm.name}`;
         else if (currentLevel) hint.textContent = `الأدمن العام داخل: ${currentLevel.name}`;
-        else hint.textContent = `يمكنك إدارة المستويات، وتعيين باسووردات الليدرز، وملحوظة المكان، والهامش السفلي.`;
+        else hint.textContent = `يمكنك إدارة المستويات، وتعيين باسووردات الليدرز، وملحوظة المكان، والهامش السفلي، وسحب عداد الزوار.`;
       } else if (adminLevelId) {
         hint.textContent = `صلاحياتك مخصصة لـ ${getAdminManagedLevelName()} فقط: مهام، إشعارات، ملحوظة المكان، ترمات، مواد وأزرار.`;
       }
@@ -1862,16 +1987,27 @@
       renderTasks();
       const grid = document.getElementById('viewGrid');
       const searchContainer = document.getElementById('searchContainer');
-      const currentLevel = getCurrentLevel();
-      const currentTerm = getCurrentTerm();
       if (!grid) return;
 
+      if (isInitialLoading && !isAnyAdmin()) {
+        searchContainer.classList.add('hidden');
+        grid.className = "grid grid-cols-1 gap-4";
+        grid.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+            <p class="font-bold text-sm text-slate-500 dark:text-slate-400">جاري تحميل المحتوى...</p>
+          </div>
+        `;
+        return;
+      }
+
+      const currentLevel = getCurrentLevel();
+      const currentTerm = getCurrentTerm();
       grid.innerHTML = '';
 
-      // 1. عرض المستويات
+      // 1. عرض المستويات (تنسيق وسط: 2 في الصف على الموبايل/التابلت و3 على الشاشات الكبيرة)
       if (!currentLevel) {
         searchContainer.classList.add('hidden');
-        grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5";
+        grid.className = "grid grid-cols-2 lg:grid-cols-3 gap-4";
 
         const visibleLevels = isSuperAdmin
           ? hierarchy
@@ -1901,39 +2037,38 @@
 
           const card = document.createElement('div');
           card.onclick = () => selectLevel(lvl.id);
-          card.className = `cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-5 shadow-md border ${isHiddenLvl ? 'border-dashed border-amber-500/70 opacity-75' : isMyLedLevel ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-200 dark:border-slate-800'} transition flex flex-col justify-between gap-4 group`;
+          card.className = `cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl p-4 sm:p-5 shadow-md border ${isHiddenLvl ? 'border-dashed border-amber-500/70 opacity-75' : isMyLedLevel ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-200 dark:border-slate-800'} transition flex flex-col justify-between gap-3 group`;
           card.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
+              <div class="flex items-center justify-between gap-1.5 mb-2.5 flex-wrap">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-300 text-[11px] font-extrabold">
                     ${safeTerms.length} ترم
                   </span>
-                  ${isMyLedLevel ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">مستواك</span>` : ''}
-                  ${isHiddenLvl ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">مخفي عن الطلاب</span>` : ''}
-                  ${hasUnseenLevelUpdate ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-slate-950"></span>جديد</span>` : ''}
+                  ${isMyLedLevel ? `<span class="px-1.5 py-0.5 rounded-lg bg-indigo-600 text-white text-[10px] font-extrabold">مستواك</span>` : ''}
+                  ${isHiddenLvl ? `<span class="px-1.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">مخفي</span>` : ''}
+                  ${hasUnseenLevelUpdate ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold">جديد</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1">
                   ${isSuperAdmin ? `
-                    <button type="button" onclick="toggleHideLevel(event, '${lvl.id}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500 hover:text-slate-950 text-xs font-extrabold transition">${isHiddenLvl ? 'إظهار' : 'إخفاء'}</button>
-                    <button type="button" onclick="openEditLevelModal(event, '${lvl.id}')" class="px-2 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️</button>
-                    <button type="button" onclick="deleteLevel(event, '${lvl.id}')" class="px-2 py-1 rounded-lg bg-red-600/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-extrabold transition">🗑️</button>
+                    <button type="button" onclick="toggleHideLevel(event, '${lvl.id}')" class="px-1.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500 hover:text-slate-950 text-[10px] font-extrabold transition">${isHiddenLvl ? 'إظهار' : 'إخفاء'}</button>
+                    <button type="button" onclick="openEditLevelModal(event, '${lvl.id}')" class="px-1.5 py-0.5 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-[10px] font-extrabold transition">✏️</button>
+                    <button type="button" onclick="deleteLevel(event, '${lvl.id}')" class="px-1.5 py-0.5 rounded-lg bg-red-600/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-[10px] font-extrabold transition">🗑️</button>
                   ` : ''}
-                  <span class="text-xs font-bold text-slate-400 group-hover:text-blue-500 transition">← فتح</span>
                 </div>
               </div>
-              <h3 class="font-extrabold text-lg text-slate-800 dark:text-slate-100">${lvl.name}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${lvl.subtitle || ''}</p>
+              <h3 class="font-extrabold text-base sm:text-lg text-slate-800 dark:text-slate-100 leading-snug">${lvl.name}</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${lvl.subtitle || ''}</p>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-bold">
               <button type="button" onclick="openLevelNoticesModal(event, '${lvl.id}')"
-                class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition">
-                إشعارات المستوى (${noticesCount})
+                class="px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition">
+                الإشعارات (${noticesCount})
               </button>
               <button type="button" onclick="toggleLevelSubscription(event, '${lvl.id}')"
-                class="px-2.5 py-1.5 rounded-xl transition ${isSub ? 'bg-amber-500 text-slate-950 font-extrabold' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-amber-500/20'}">
-                ${isSub ? 'مفعّلة لهذا المستوى' : 'تفعيل إشعارات المستوى'}
+                class="px-2 py-1 rounded-xl transition ${isSub ? 'bg-amber-500 text-slate-950 font-extrabold' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-amber-500/20'}">
+                ${isSub ? 'مفعّلة ✓' : 'تفعيل'}
               </button>
             </div>
           `;
@@ -1945,10 +2080,10 @@
 
       const editable = canManageLevel(currentLevel.id);
 
-      // 2. عرض الترمات داخل المستوى المختار
+      // 2. عرض الترمات داخل المستوى المختار (2 في الصف)
       if (!currentTerm) {
         searchContainer.classList.add('hidden');
-        grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
+        grid.className = "grid grid-cols-2 gap-4";
         const safeTerms = Array.isArray(currentLevel.terms) ? currentLevel.terms : [];
 
         if (safeTerms.length === 0) {
@@ -1966,27 +2101,26 @@
           const safeCourses = Array.isArray(term.courses) ? term.courses : [];
           const card = document.createElement('div');
           card.onclick = () => selectTerm(term.id);
-          card.className = "cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-4 group";
+          card.className = "cursor-pointer text-right bg-white dark:bg-slate-900 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-5 shadow-md border border-slate-200 dark:border-slate-800 transition flex flex-col justify-between gap-3 group";
           card.innerHTML = `
             <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-3 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+              <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">
                   ${currentLevel.name}
                 </span>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1">
                   ${editable ? `
-                    <button type="button" onclick="openEditTermModal(event, '${currentLevel.id}', '${term.id}')" class="px-2 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-extrabold transition">✏️</button>
-                    <button type="button" onclick="deleteTerm(event, '${currentLevel.id}', '${term.id}')" class="px-2 py-1 rounded-lg bg-red-600/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-xs font-extrabold transition">🗑️</button>
+                    <button type="button" onclick="openEditTermModal(event, '${currentLevel.id}', '${term.id}')" class="px-1.5 py-0.5 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-[11px] font-extrabold transition">✏️</button>
+                    <button type="button" onclick="deleteTerm(event, '${currentLevel.id}', '${term.id}')" class="px-1.5 py-0.5 rounded-lg bg-red-600/15 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white text-[11px] font-extrabold transition">🗑️</button>
                   ` : ''}
-                  <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-500 transition">عرض المواد ←</span>
                 </div>
               </div>
-              <h3 class="font-extrabold text-xl text-slate-800 dark:text-slate-100">${term.name}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">اضغط لفتح مواد ${term.name} وتقسيماتها</p>
+              <h3 class="font-extrabold text-lg sm:text-xl text-slate-800 dark:text-slate-100">${term.name}</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">اضغط لفتح مواد ${term.name}</p>
             </div>
-            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
-              <span>عدد المواد في الترم</span>
-              <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${safeCourses.length}</span>
+            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+              <span>المواد</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${safeCourses.length}</span>
             </div>
           `;
           grid.appendChild(card);
@@ -1995,9 +2129,9 @@
         return;
       }
 
-      // 3. عرض مواد الترم المختار (مع عارض المعاينة الداخلي)
+      // 3. عرض مواد الترم المختار (2 في الصف وسط، و3 في الشاشات الكبيرة جداً)
       searchContainer.classList.remove('hidden');
-      grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-4";
       const query = (document.getElementById('searchInput').value || '').toLowerCase();
       const safeCourses = Array.isArray(currentTerm.courses) ? currentTerm.courses : [];
 
@@ -2055,11 +2189,11 @@
                 <span class="inline-block px-2.5 py-0.5 rounded-lg bg-blue-500/30 border border-blue-300/30 text-xs font-bold mb-2">
                   ${course.code}
                 </span>
-                <h3 class="font-extrabold text-lg leading-snug">${course.name}</h3>
+                <h3 class="font-extrabold text-base sm:text-lg leading-snug">${course.name}</h3>
               </div>
               ${editable ? `
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="openEditCourseModal(${course.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">✏️ تعديل</button>
+                  <button type="button" onclick="openEditCourseModal(${course.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">✏️</button>
                   <button type="button" onclick="deleteCourse(${course.id})" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700">حذف</button>
                 </div>
               ` : ''}
@@ -2277,9 +2411,12 @@
     }
 
     initTheme();
+    initViewsDrag();
+    loadCachedHierarchy();
     applyHeader();
     applySavedBg();
     applyFooter();
+    applyViewsBadge();
     renderView();
     loadFromCloud();
   </script>
