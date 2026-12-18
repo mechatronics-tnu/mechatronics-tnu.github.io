@@ -1,51 +1,890 @@
-// مثال جدول (عدّله بمواعيدك أو اربطه بحقل finalsSchedule في JSONBin)
-let finalsSchedule = [
-  { subject: "الدوائر الكهربائية", levelId: null, start: "2026-12-23T09:00:00+02:00", durationHours: 3 },
-  { subject: "الديناميكا الحرارية", levelId: null, start: "2026-12-26T09:00:00+02:00", durationHours: 3 },
-  { subject: "مقاومة المواد", levelId: null, start: "2026-12-29T09:00:00+02:00", durationHours: 3 }
-];
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قسم ميكاترونيكس</title>
+  <link rel="icon" type="image/jpeg" href="./logo.png.jpg" />
+  <link rel="apple-touch-icon" href="./logo.png.jpg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    .bg-overlay { transition: background-image 0.4s ease; }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
 
-function renderFinalsCountdown() {
-  const bar = document.getElementById("finalsCountdownBar");
-  if (!bar) return;
+  <!-- عداد الزوار (قابل للسحب للأدمن العام فقط ويُحفظ مكانه على JSONBin) -->
+  <div id="viewsBadge"
+    class="hidden fixed z-40 px-3 py-1.5 rounded-xl bg-slate-900/90 text-slate-100 border border-slate-700 text-xs font-extrabold shadow-lg backdrop-blur-sm select-none">
+    👁️ <span id="viewsCountText">0</span>
+  </div>
 
-  const now = Date.now();
-  const list = (Array.isArray(finalsSchedule) ? finalsSchedule : [])
-    .filter(item => !item.levelId || item.levelId === selectedLevelId)
-    .map(item => {
-      const startMs = new Date(item.start).getTime();
-      const endMs = startMs + (Number(item.durationHours || 3) * 3600000);
-      return { ...item, startMs, endMs };
-    })
-    .filter(item => !Number.isNaN(item.startMs) && item.endMs > now)
-    .sort((a, b) => a.startMs - b.startMs);
+  <!-- عارض المعاينة الداخلي لملفات وفولدرات Google Drive (ذهبي في الحالتين) -->
+  <div id="driveViewerModal" onclick="closeDriveViewer()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-start justify-between gap-3 bg-slate-50 dark:bg-slate-900/95">
+        <div class="flex-1 min-w-[220px] bg-white/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2">
+          <h3 id="driveViewerTitle" class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-100 whitespace-normal break-words leading-snug">معاينة الملفات</h3>
+          <p id="driveViewerSubtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 whitespace-normal break-words leading-relaxed mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="driveViewerExternalBtn" href="#" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold hover:bg-blue-700 transition">
+            فتح في Google Drive ↗
+          </a>
+          <button type="button" onclick="closeDriveViewer()" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+            إغلاق ✕
+          </button>
+        </div>
+      </div>
+      <div id="driveViewerStage" class="relative flex-1 bg-[#d4a017] dark:bg-[#d4a017] overflow-hidden transition-colors">
+        <div id="driveViewerLoader" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-900 pointer-events-none">
+          جاري تحميل المعاينة...
+        </div>
+        <iframe id="driveViewerFrame" src="" onload="document.getElementById('driveViewerLoader').classList.add('hidden')"
+                class="w-full h-full border-0 relative z-10" allow="autoplay"></iframe>
+      </div>
+    </div>
+  </div>
 
-  if (!list.length) {
-    bar.classList.add("hidden");
-    return;
-  }
+  <!-- نافذة ملحوظة ديناميكية -->
+  <div id="popupNoticeModal" onclick="dismissPopupNotice()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-amber-400/60 text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <h3 id="popupNoticeScope" class="font-extrabold text-base text-amber-600 dark:text-amber-300">ملحوظة</h3>
+        </div>
+        <button type="button" onclick="dismissPopupNotice()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs hover:bg-amber-400 transition">
+          OK
+        </button>
+      </div>
+      <p id="popupNoticeText" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line"></p>
+    </div>
+  </div>
 
-  const nextExam = list[0];
-  bar.classList.remove("hidden");
+  <!-- بانر إشعار داخل الصفحة -->
+  <div id="inAppToast" class="hidden fixed bottom-4 left-4 right-4 sm:right-auto sm:w-96 z-50 bg-slate-900 dark:bg-slate-800 text-white border border-amber-400/50 rounded-2xl p-4 shadow-2xl space-y-2">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <strong id="toastTitle" class="text-sm font-extrabold text-amber-300">تحديث جديد</strong>
+      </div>
+      <button type="button" onclick="dismissToast()" class="text-xs px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button>
+    </div>
+    <p id="toastBody" class="text-xs text-slate-200 leading-relaxed"></p>
+    <div id="toastActionWrap" class="pt-1"></div>
+  </div>
 
-  const isRunning = now >= nextExam.startMs;
-  const diffSec = Math.max(0, Math.floor(((isRunning ? nextExam.endMs : nextExam.startMs) - now) / 1000));
+  <!-- خلفية الصفحة القابلة للتغيير -->
+  <div id="pageBg" class="fixed inset-0 -z-10 bg-cover bg-center opacity-20 pointer-events-none"></div>
 
-  const days = Math.floor(diffSec / 86400);
-  const hours = Math.floor((diffSec % 86400) / 3600);
-  const mins = Math.floor((diffSec % 3600) / 60);
-  const secs = diffSec % 60;
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="siteBadge" class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700">
+          <img src="./logo.png.jpg" alt="قسم ميكاترونيكس" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'font-extrabold text-blue-600 text-lg\'>م</span>';" />
+        </div>
+        <h1 id="siteTitle" class="font-extrabold text-xl sm:text-2xl leading-tight">قسم ميكاترونيكس</h1>
+      </div>
 
-  document.getElementById("finalsExamName").textContent = isRunning
-    ? `جاري الآن: ${nextExam.subject}`
-    : `القادم: ${nextExam.subject}`;
+      <div class="flex items-center gap-2">
+        <span id="syncStatus" class="hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          جاري التحميل...
+        </span>
 
-  const dateLabel = new Date(nextExam.startMs).toLocaleString("ar-EG", {
-    weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
-  });
-  document.getElementById("finalsExamMeta").textContent = dateLabel;
+        <button onclick="toggleDarkMode()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          🌓 المظهر
+        </button>
 
-  const pad = n => String(n).padStart(2, "0");
-  document.getElementById("finalsTimerBox").textContent =
-    `${days}d : ${pad(hours)}h : ${pad(mins)}m : ${pad(secs)}s`;
-}
+        <button id="adminToggleBtn" onclick="toggleAdminMode()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-sm font-bold hover:bg-amber-500/25 transition">
+          admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+
+    <!-- شريط التنقل والمسار الحالي -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div id="breadcrumbBar" class="flex flex-wrap items-center gap-2 text-sm font-bold"></div>
+      <div id="backBtnContainer"></div>
+    </div>
+
+    <!-- قسم المهام والتسليمات -->
+    <section id="tasksSection" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="tasksSectionTitle" class="font-extrabold text-base text-slate-800 dark:text-slate-100">📌 المهام والتسليمات الحالية</h2>
+        <span id="tasksCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400"></span>
+      </div>
+      <div id="tasksList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- لوحة أدوات الأدمن -->
+    <section id="adminToolbar" class="hidden bg-amber-50 dark:bg-amber-950/40 border-2 border-dashed border-amber-400 dark:border-amber-600 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="adminPanelTitle" class="font-extrabold text-amber-800 dark:text-amber-300 text-base">لوحة تحكم admin</h2>
+          <p id="adminContextHint" class="text-xs text-amber-700/80 dark:text-amber-400/80">إضافة وتعديل وحذف وإخفاء المستويات والمهام وملحوظة المكان والهامش السفلي.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 shadow transition">✅ إضافة مهمة</button>
+          <button onclick="openNoticeEditorModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-extrabold hover:bg-amber-400 shadow transition">💬 ملحوظة المكان</button>
+          <button id="btnAddLevel" onclick="openAddLevelModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow transition">+ إضافة مستوى</button>
+          <button onclick="openAddTermModal()" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 shadow transition">+ إضافة ترم</button>
+          <button onclick="openAddCourseModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow transition">+ إضافة مادة جديدة</button>
+          <button onclick="openBroadcastModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700 shadow transition">🔔 إرسال إشعار مستوى</button>
+          <button id="btnManageAdmins" onclick="openLevelAdminsModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-sm font-bold hover:bg-purple-700 shadow transition">🔑 أدمن المستويات</button>
+          <button id="btnHeaderSettings" onclick="openHeaderModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow transition">✏️ العنوان والشعار</button>
+          <button id="btnFooterSettings" onclick="openFooterModal()" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-sm font-bold hover:bg-slate-600 shadow transition">📄 الهامش السفلي</button>
+          <button id="btnBgSettings" onclick="openBgModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">🖼️ الخلفية</button>
+          <button id="btnCountdownSettings" onclick="openCountdownModal()" class="px-3.5 py-2 rounded-xl bg-amber-700 text-white text-sm font-bold hover:bg-amber-800 shadow transition">⏳ إعدادات العداد</button>
+          <button id="btnLoadBylaw" onclick="loadBylawData()" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 shadow transition">📚 تحميل اللائحة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- شريط البحث -->
+    <div id="searchContainer" class="hidden relative">
+      <input id="searchInput" oninput="renderView()" type="text" placeholder="ابحث باسم المادة أو كودها في هذا الترم..."
+        class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+    </div>
+
+    <!-- منطقة العرض الديناميكية -->
+    <div id="viewGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- الهامش السفلي -->
+  <footer id="siteFooter" class="hidden max-w-5xl w-full mx-auto px-4 py-6 mt-8 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p id="footerText" class="whitespace-pre-line leading-relaxed"></p>
+  </footer>
+
+  <!-- نافذة إعدادات العداد التنازلي للفاينل -->
+  <div id="countdownModal" onclick="closeModal('countdownModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">إعدادات عداد الفاينل</h3>
+      <div class="space-y-3 text-sm">
+        <label class="flex items-center gap-2 font-bold cursor-pointer">
+          <input id="countdownEnabledInput" type="checkbox" class="w-4 h-4 accent-amber-500" />
+          تفعيل إظهار عداد الفاينل
+        </label>
+        <div>
+          <label class="block font-bold mb-1">حجم الكارت</label>
+          <select id="countdownSizeInput" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold">
+            <option value="sm">صغير</option>
+            <option value="md">متوسط</option>
+            <option value="lg">كبير</option>
+          </select>
+        </div>
+        <button type="button" onclick="resetCountdownPosition()" class="w-full py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold">
+          إرجاع العداد لمكانه الطبيعي (جنب المستوى الأول)
+        </button>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('countdownModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveCountdownSettings()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-extrabold">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تغيير خلفية الموقع -->
+  <div id="bgModal" onclick="closeModal('bgModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">تغيير خلفية الموقع</h3>
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+        <button onclick="setSiteBg('')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">بدون صورة</button>
+        <button onclick="setSiteBg('linear-gradient(135deg, #f59e0b 0%, #78350f 100%)')" class="p-3 rounded-xl border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25">خلفية ذهبية</button>
+        <button onclick="setSiteBg('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">خلفية تقنية</button>
+        <button onclick="setSiteBg('https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1200&q=80')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">خلفية هندسية</button>
+      </div>
+      <div class="space-y-2 text-sm">
+        <label class="block font-bold">ارفع صورة خلفية من جهازك:</label>
+        <input id="customBgFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'customBgUrl', 960, 0.65)"
+          class="w-full text-xs file:mr-0 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-slate-800 file:text-white" />
+        <label class="block font-bold pt-1">أو ضع رابط صورة مخصصة:</label>
+        <div class="flex gap-2">
+          <input id="customBgUrl" type="text" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <button onclick="setSiteBg(document.getElementById('customBgUrl').value)" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">تطبيق</button>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeModal('bgModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- باقي النوافذ -->
+  <div id="noticeEditorModal" onclick="closeModal('noticeEditorModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div><h3 class="font-extrabold text-lg">ملحوظة المكان الحالي</h3><p id="noticeEditorTargetLabel" class="text-xs text-slate-500 mt-1"></p></div>
+      <textarea id="noticeEditorInput" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="clearCurrentScopeNotice()" class="px-3.5 py-2 rounded-xl bg-red-600/15 text-red-600 text-xs font-extrabold">حذف الملحوظة</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('noticeEditorModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+          <button type="button" onclick="saveCurrentScopeNotice()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-extrabold">حفظ ونشر</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footerModal" onclick="closeModal('footerModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">تعديل الهامش السفلي</h3>
+      <textarea id="footerInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('footerModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button type="button" onclick="saveFooterNote()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-extrabold">حفظ الهامش</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="levelAdminsModal" onclick="closeModal('levelAdminsModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
+      <h3 class="font-extrabold text-lg">إدارة أدمن المستويات</h3>
+      <div id="levelAdminsList" class="space-y-3 text-sm"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('levelAdminsModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveLevelAdmins()" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-bold">حفظ الباسووردات</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="taskModal" onclick="closeModal('taskModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 id="taskModalTitle" class="font-extrabold text-lg">إضافة مهمة جديدة</h3>
+      <input type="hidden" id="editTaskId" />
+      <div class="space-y-3 text-sm">
+        <div><label class="block font-bold mb-1">عنوان المهمة</label><input id="taskTitleInput" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+        <div><label class="block font-bold mb-1">المستوى</label><select id="taskLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select></div>
+        <div><label class="block font-bold mb-1">المدة (عدد الأيام)</label><input id="taskDaysInput" type="number" min="1" value="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold" /></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('taskModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveTask()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">حفظ المهمة</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="levelNoticesModal" onclick="closeModal('levelNoticesModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2"><h3 id="noticesModalTitle" class="font-extrabold text-lg">إشعارات المستوى</h3><button type="button" onclick="closeModal('levelNoticesModal')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">✕</button></div>
+      <div id="noticesModalList" class="space-y-2.5 text-sm"></div>
+    </div>
+  </div>
+
+  <div id="broadcastModal" onclick="closeModal('broadcastModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">إرسال إشعار لمستوى محدد</h3>
+      <div class="space-y-3 text-sm">
+        <select id="broadcastLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
+        <textarea id="broadcastMessageInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('broadcastModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="sendLevelBroadcast()" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-bold">إرسال وحفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addLevelModal" onclick="closeModal('addLevelModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">إضافة مستوى جديد</h3>
+      <div class="space-y-3 text-sm">
+        <input id="newLevelName" type="text" placeholder="اسم المستوى" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="newLevelSubtitle" type="text" placeholder="وصف مختصر" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('addLevelModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveNewLevel()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">حفظ المستوى</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addTermModal" onclick="closeModal('addTermModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">إضافة ترم جديد</h3>
+      <div class="space-y-3 text-sm">
+        <select id="termTargetLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
+        <input id="newTermName" type="text" placeholder="اسم الترم" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('addTermModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveNewTerm()" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-bold">حفظ الترم</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editNodeModal" onclick="closeModal('editNodeModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 id="editNodeModalTitle" class="font-extrabold text-lg">تعديل الاسم</h3>
+      <input type="hidden" id="editNodeType" /><input type="hidden" id="editNodeLevelId" /><input type="hidden" id="editNodeTermId" />
+      <div class="space-y-3 text-sm">
+        <input id="editNodeName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <div id="editNodeSubtitleWrap"><input id="editNodeSubtitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('editNodeModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveNodeEdit()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editCourseModal" onclick="closeModal('editCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <h3 class="font-extrabold text-lg">تعديل بيانات المادة</h3>
+      <input type="hidden" id="editCourseId" />
+      <div class="space-y-3 text-sm">
+        <input id="editCourseName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="editCourseCode" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="editCourseFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'editCourseImg', 600, 0.72)" class="w-full text-xs" />
+        <input id="editCourseImg" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('editCourseModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveCourseEdit()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ المادة</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editButtonModal" onclick="closeModal('editButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">تعديل زرار التقسيمة</h3>
+      <input type="hidden" id="editBtnCourseId" /><input type="hidden" id="editBtnIndex" />
+      <div class="space-y-3 text-sm">
+        <input id="editBtnLabel" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="editBtnUrl" type="url" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('editButtonModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveButtonEdit()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">حفظ الزرار</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="headerModal" onclick="closeModal('headerModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <h3 class="font-extrabold text-lg">تعديل العنوان والشعار</h3>
+      <div class="space-y-3 text-sm">
+        <input id="editSiteTitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="editSiteLogoFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'editSiteLogoUrl', 240, 0.8)" class="w-full text-xs" />
+        <input id="editSiteLogoUrl" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="editSiteBadge" type="text" maxlength="2" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('headerModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveHeaderSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">حفظ التغييرات</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addCourseModal" onclick="closeModal('addCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <h3 class="font-extrabold text-lg">إضافة مادة جديدة</h3>
+      <div class="space-y-3 text-sm">
+        <select id="modalLevelSelect" onchange="populateTermSelect()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
+        <select id="modalTermSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
+        <input id="newCourseName" type="text" placeholder="اسم المادة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="newCourseCode" type="text" placeholder="كود المادة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="newCourseFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'newCourseImg', 600, 0.72)" class="w-full text-xs" />
+        <input id="newCourseImg" type="text" placeholder="رابط صورة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="firstBtnLabel" type="text" placeholder="أول زرار (مثال: المحاضرات)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="firstBtnUrl" type="url" placeholder="لينك Google Drive" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('addCourseModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveNewCourse()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ المادة</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="addButtonModal" onclick="closeModal('addButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="font-extrabold text-lg">إضافة زرار تقسيمة جديد</h3>
+      <input type="hidden" id="targetCourseId" />
+      <div class="space-y-3 text-sm">
+        <input id="newBtnLabel" type="text" placeholder="اسم التقسيمة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="newBtnUrl" type="url" placeholder="رابط Google Drive" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('addButtonModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+        <button onclick="saveNewButton()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">إضافة الزرار</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = "Omar1omar#";
+    const BIN_ID = "6b232a1326847e55ce5ee9e9";
+    const MASTER_KEY = "$2a$10$NS7KQOu3CwqoDKqWCTpYn.NCSzwbMgl/5SLlNK2eZIo4TrCZyvQN.";
+    const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+    const SUBS_STORAGE_KEY = "mte_subscribed_levels_v2";
+    const SEEN_STORAGE_KEY = "mte_seen_level_signatures_v2";
+    const THEME_STORAGE_KEY = "mte_theme_mode_v1";
+    const POPUP_SEEN_KEY = "mte_seen_popups_v1";
+    const CACHE_KEY = "mte_cached_levels_v1";
+    const VISIT_SESSION_KEY = "mte_visit_counted_v1";
+
+    const IMG_ELEC = "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80";
+    const DEFAULT_HEADER = { title: "قسم ميكاترونيكس", badge: "م", logoUrl: "./logo.png.jpg" };
+
+    // جدول امتحانات الفاينل - المستوى الأول (2026/2027) بنفس ترتيب الجدول
+    const FINALS_SCHEDULE = [
+      { subject: "هندسة كهربية", room: "قاعات (206 - 207 - 208)", start: "2026-12-23T13:00:00+02:00", end: "2026-12-23T15:00:00+02:00" },
+      { subject: "رياضيات هندسية (3)", room: "قاعات (206 - 207 - 208)", start: "2026-12-27T13:00:00+02:00", end: "2026-12-27T15:00:00+02:00" },
+      { subject: "مقاومة المواد وتحليل إجهادات", room: "قاعات (206 - 207 - 208)", start: "2027-01-30T13:00:00+02:00", end: "2027-01-30T15:00:00+02:00" },
+      { subject: "مقدمة إلى البرمجة وتكنولوجيا المعلومات", room: "قاعات (206 - 207 - 208)", start: "2027-01-03T13:00:00+02:00", end: "2027-01-03T15:00:00+02:00" },
+      { subject: "مهارات الإسعافات الأولية", room: "قاعات (206 - 207 - 208)", start: "2027-01-03T16:00:00+02:00", end: "2027-01-03T17:00:00+02:00" },
+      { subject: "هندسة حرارية", room: "قاعات (206 - 207 - 208)", start: "2027-01-10T13:00:00+02:00", end: "2027-01-10T15:00:00+02:00" },
+      { subject: "مهارات الاتصال والعرض والتقديم", room: "قاعات (206 - 207 - 208)", start: "2027-01-10T16:00:00+02:00", end: "2027-01-10T17:00:00+02:00" },
+      { subject: "الإحصاء ونظرية الاحتمالات", room: "قاعات (206 - 207 - 208)", start: "2027-01-13T10:00:00+02:00", end: "2027-01-13T12:00:00+02:00" },
+      { subject: "التقارير الفنية", room: "قاعات (206 - 207 - 208)", start: "2027-01-13T13:00:00+02:00", end: "2027-01-13T15:00:00+02:00" }
+    ];
+
+    let countdownConfig = { enabled: true, size: "md", x: null, y: null };
+    let countdownDragState = { active: false, cardEl: null };
+
+    function getActiveExam() {
+      const now = Date.now();
+      return FINALS_SCHEDULE
+        .map((ex, index) => ({
+          ...ex,
+          index,
+          startMs: new Date(ex.start).getTime(),
+          endMs: new Date(ex.end).getTime()
+        }))
+        .find(ex => !Number.isNaN(ex.startMs) && ex.endMs > now) || null;
+    }
+
+    function formatCountdownParts(targetMs) {
+      const diff = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+      const pad = n => String(n).padStart(2, '0');
+      return {
+        d: Math.floor(diff / 86400),
+        h: pad(Math.floor((diff % 86400) / 3600)),
+        m: pad(Math.floor((diff % 3600) / 60)),
+        s: pad(diff % 60)
+      };
+    }
+
+    function applyCountdownFloatingPos(card) {
+      if (!card) return;
+      if (countdownConfig.x !== null && countdownConfig.y !== null) {
+        card.className = "fixed z-40 rounded-2xl bg-amber-500/15 dark:bg-amber-500/15 border-2 border-amber-400/70 shadow-2xl backdrop-blur-md transition flex flex-col justify-between gap-2 select-none";
+        card.style.left = `${Math.min(90, Math.max(10, Number(countdownConfig.x)))}%`;
+        card.style.top = `${Math.min(90, Math.max(10, Number(countdownConfig.y)))}%`;
+        card.style.transform = "translate(-50%, -50%)";
+        card.style.width = countdownConfig.size === "sm" ? "240px" : countdownConfig.size === "lg" ? "360px" : "300px";
+        card.style.padding = countdownConfig.size === "sm" ? "12px" : countdownConfig.size === "lg" ? "24px" : "18px";
+      } else {
+        card.style.left = ""; card.style.top = ""; card.style.transform = ""; card.style.width = ""; card.style.padding = "";
+        const padCls = countdownConfig.size === "sm" ? "p-3.5" : countdownConfig.size === "lg" ? "p-7" : "p-5";
+        card.className = `bg-amber-500/15 dark:bg-amber-500/15 border-2 border-amber-400/70 rounded-2xl ${padCls} shadow-lg flex flex-col justify-between gap-3 select-none`;
+      }
+      card.style.cursor = isSuperAdmin ? "grab" : "default";
+      card.style.touchAction = isSuperAdmin ? "none" : "auto";
+    }
+
+    function attachCountdownDrag(card) {
+      if (!card || card.dataset.dragBound) return;
+      card.dataset.dragBound = "1";
+      card.addEventListener("pointerdown", (e) => {
+        if (!isSuperAdmin) return;
+        countdownDragState.active = true;
+        countdownDragState.cardEl = card;
+        card.setPointerCapture(e.pointerId);
+        card.style.cursor = "grabbing";
+      });
+      card.addEventListener("pointermove", (e) => {
+        if (!countdownDragState.active || !isSuperAdmin) return;
+        countdownConfig.x = Number(Math.min(90, Math.max(10, (e.clientX / window.innerWidth) * 100)).toFixed(1));
+        countdownConfig.y = Number(Math.min(90, Math.max(10, (e.clientY / window.innerHeight) * 100)).toFixed(1));
+        applyCountdownFloatingPos(card);
+      });
+      const stopDrag = async () => {
+        if (!countdownDragState.active) return;
+        countdownDragState.active = false;
+        card.style.cursor = "grab";
+        await saveData();
+      };
+      card.addEventListener("pointerup", stopDrag);
+      card.addEventListener("pointercancel", stopDrag);
+    }
+
+    function buildFinalsCountdownCard() {
+      if (!countdownConfig.enabled || isInitialLoading) return null;
+      const ex = getActiveExam();
+      if (!ex) return null;
+      const now = Date.now();
+      const running = now >= ex.startMs;
+      const p = formatCountdownParts(running ? ex.endMs : ex.startMs);
+      const remainingCount = FINALS_SCHEDULE.filter(i => new Date(i.end).getTime() > now).length;
+      const card = document.createElement('div');
+      card.id = "finalsCountdownCard";
+      const titleSize = countdownConfig.size === "sm" ? "text-sm" : countdownConfig.size === "lg" ? "text-xl" : "text-base";
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[11px] font-extrabold">⏳ ${running ? 'جاري الآن' : 'القادم'}</span>
+          <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300">${remainingCount} مواد متبقية</span>
+        </div>
+        <div>
+          <h3 class="font-extrabold ${titleSize} text-slate-900 dark:text-amber-200">${ex.subject}</h3>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${ex.room}</p>
+        </div>
+        <div id="finalsTimerReadout" dir="ltr" class="font-mono font-extrabold text-center py-2 px-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 text-amber-900 dark:text-amber-300 border border-amber-400/50 text-xs sm:text-sm">
+          ${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s
+        </div>`;
+      applyCountdownFloatingPos(card);
+      attachCountdownDrag(card);
+      return card;
+    }
+
+    function openCountdownModal() {
+      if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
+      document.getElementById("countdownEnabledInput").checked = Boolean(countdownConfig.enabled);
+      document.getElementById("countdownSizeInput").value = countdownConfig.size || "md";
+      document.getElementById("countdownModal").classList.remove("hidden");
+    }
+    async function saveCountdownSettings() {
+      if (!isSuperAdmin) return;
+      countdownConfig.enabled = document.getElementById("countdownEnabledInput").checked;
+      countdownConfig.size = document.getElementById("countdownSizeInput").value || "md";
+      closeModal("countdownModal");
+      renderView();
+      await saveData();
+    }
+    async function resetCountdownPosition() {
+      if (!isSuperAdmin) return;
+      countdownConfig.x = null; countdownConfig.y = null;
+      closeModal("countdownModal");
+      renderView();
+      await saveData();
+    }
+
+    function toDrivePreviewUrl(url) {
+      if (!url) return '';
+      const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch) return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
+      const folderMatch = url.match(/folders\/([a-zA-Z0-9_-]+)/);
+      if (folderMatch) return `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list`;
+      return url;
+    }
+    function openDriveViewer(event, url, title, courseName) {
+      if (event) event.preventDefault();
+      if (!url || url === 'https://drive.google.com') { showInAppToast("رابط غير مضاف", "لم يتم إضافة رابط Google Drive لهذا القسم بعد."); return; }
+      document.getElementById('driveViewerTitle').textContent = title || 'معاينة الملفات';
+      document.getElementById('driveViewerSubtitle').textContent = courseName || '';
+      document.getElementById('driveViewerExternalBtn').href = url;
+      document.getElementById('driveViewerLoader').classList.remove('hidden');
+      document.getElementById('driveViewerFrame').src = toDrivePreviewUrl(url);
+      document.getElementById('driveViewerModal').classList.remove('hidden');
+    }
+    function closeDriveViewer() { document.getElementById('driveViewerModal').classList.add('hidden'); document.getElementById('driveViewerFrame').src = ''; }
+
+    function makeCourse(id, name, code, coverImg) {
+      return { id, name, code, coverImg, buttons: [
+        { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
+        { label: "📝 الشيتات والحلول", url: "https://drive.google.com" },
+        { label: "🔬 المعمل والملخصات", url: "https://drive.google.com" }
+      ]};
+    }
+    function createBylawHierarchy() {
+      return [{ id: "level-1", name: "المستوى الأول", subtitle: "السنة الأولى - برنامج هندسة الميكاترونيات والأتمتة", hidden: false, notices: [], popupNotice: null,
+        terms: [{ id: "term-1", name: "الترم الأول", popupNotice: null, courses: [makeCourse(204, "هندسة كهربية - Electrical Engineering", "EPE 111", IMG_ELEC)] }, { id: "term-2", name: "الترم الثاني", popupNotice: null, courses: [] }]
+      }];
+    }
+
+    let isSuperAdmin = false, adminLevelId = null, levelAdmins = {};
+    let selectedLevelId = null, selectedTermId = null, hierarchy = [], isInitialLoading = true;
+    let headerData = { ...DEFAULT_HEADER }, savedBg = '', tasks = [], homeNotice = null, footerNote = '', activePopupKey = null;
+    let viewsConfig = { enabled: true, count: 0, x: 90, y: 92 };
+
+    function initTheme() { const saved = localStorage.getItem(THEME_STORAGE_KEY); document.documentElement.classList.toggle("dark", saved !== "light"); }
+    function toggleDarkMode() { const isDark = document.documentElement.classList.toggle("dark"); localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light"); }
+    function canManageLevel(levelId) { return isSuperAdmin || (adminLevelId && adminLevelId === levelId); }
+    function isAnyAdmin() { return isSuperAdmin || Boolean(adminLevelId); }
+    function getAdminManagedLevelName() { const lvl = hierarchy.find(l => l.id === adminLevelId); return lvl ? lvl.name : (adminLevelId || ''); }
+
+    function applySavedBg() {
+      const bgEl = document.getElementById('pageBg'), val = (savedBg || '').trim();
+      if (!val) { bgEl.style.backgroundImage = 'none'; bgEl.style.background = 'none'; }
+      else if (val.startsWith('linear-gradient') || val.startsWith('radial-gradient')) { bgEl.style.backgroundImage = 'none'; bgEl.style.background = val; }
+      else { bgEl.style.background = 'none'; bgEl.style.backgroundImage = `url('${val}')`; }
+    }
+
+    function applyViewsBadge() {
+      const badge = document.getElementById("viewsBadge"), countEl = document.getElementById("viewsCountText");
+      if (!badge || !countEl) return;
+      countEl.textContent = Number(viewsConfig.count || 0).toLocaleString("ar-EG");
+      if (!viewsConfig.enabled || isInitialLoading) return badge.classList.add("hidden");
+      badge.classList.remove("hidden");
+      badge.style.left = `${Math.min(95, Math.max(5, Number(viewsConfig.x) || 90))}%`;
+      badge.style.top = `${Math.min(95, Math.max(5, Number(viewsConfig.y) || 92))}%`;
+      badge.style.transform = "translate(-50%, -50%)";
+      badge.style.cursor = isSuperAdmin ? "grab" : "default";
+      badge.style.touchAction = isSuperAdmin ? "none" : "auto";
+    }
+    function initViewsDrag() {
+      const badge = document.getElementById("viewsBadge"); if (!badge) return;
+      let dragging = false;
+      badge.addEventListener("pointerdown", (e) => { if (!isSuperAdmin) return; dragging = true; badge.setPointerCapture(e.pointerId); badge.style.cursor = "grabbing"; });
+      badge.addEventListener("pointermove", (e) => { if (!dragging || !isSuperAdmin) return; viewsConfig.x = Number(Math.min(95, Math.max(5, (e.clientX / window.innerWidth) * 100)).toFixed(1)); viewsConfig.y = Number(Math.min(95, Math.max(5, (e.clientY / window.innerHeight) * 100)).toFixed(1)); applyViewsBadge(); });
+      const endDrag = async () => { if (!dragging) return; dragging = false; if (!isSuperAdmin) return; badge.style.cursor = "grab"; await saveData(); };
+      badge.addEventListener("pointerup", endDrag); badge.addEventListener("pointercancel", endDrag);
+    }
+    async function trackSessionVisitOnce() { if (sessionStorage.getItem(VISIT_SESSION_KEY)) return; sessionStorage.setItem(VISIT_SESSION_KEY, "1"); viewsConfig.count = Number(viewsConfig.count || 0) + 1; applyViewsBadge(); await saveData(); }
+
+    function loadCachedHierarchy() {
+      try { const raw = localStorage.getItem(CACHE_KEY); if (!raw) return false; const parsed = JSON.parse(raw); if (Array.isArray(parsed)) { hierarchy = normalizeHierarchy(parsed); isInitialLoading = false; return true; } } catch {}
+      return false;
+    }
+    function normalizeHierarchy(rawLevels) {
+      if (!Array.isArray(rawLevels)) return createBylawHierarchy();
+      return rawLevels.map((lvl, idx) => ({ id: lvl.id || `level-${idx}`, name: lvl.name || `المستوى ${idx}`, subtitle: lvl.subtitle || "", hidden: Boolean(lvl.hidden), notices: Array.isArray(lvl.notices) ? lvl.notices : [], popupNotice: lvl.popupNotice || null, terms: Array.isArray(lvl.terms) ? lvl.terms.map((t, tIdx) => ({ id: t.id || `term-${tIdx + 1}`, name: t.name || `الترم ${tIdx + 1}`, popupNotice: t.popupNotice || null, courses: Array.isArray(t.courses) ? t.courses : [] })) : [] }));
+    }
+    function getLevelSignature(lvl) { return JSON.stringify({ terms: (lvl.terms || []).map(t => ({ name: t.name, courses: (t.courses || []).map(c => c.name) })), notices: lvl.notices || [] }); }
+    function getSubscribedLevels() { try { return JSON.parse(localStorage.getItem(SUBS_STORAGE_KEY) || "[]"); } catch { return []; } }
+    function saveSubscribedLevels(arr) { localStorage.setItem(SUBS_STORAGE_KEY, JSON.stringify(arr)); }
+    function getSeenSignatures() { try { return JSON.parse(localStorage.getItem(SEEN_STORAGE_KEY) || "{}"); } catch { return {}; } }
+    function saveSeenSignatures(obj) { localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(obj)); }
+    function markLevelAsSeen(levelId) { const lvl = hierarchy.find(l => l.id === levelId); if (!lvl) return; const seen = getSeenSignatures(); seen[levelId] = getLevelSignature(lvl); saveSeenSignatures(seen); }
+
+    function showInAppToast(title, body, levelId = null) {
+      document.getElementById('toastTitle').textContent = title; document.getElementById('toastBody').textContent = body;
+      document.getElementById('toastActionWrap').innerHTML = levelId ? `<button type="button" onclick="openLevelNoticesModal(event, '${levelId}'); dismissToast();" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">عرض الإشعارات</button>` : '';
+      document.getElementById('inAppToast').classList.remove('hidden');
+    }
+    function dismissToast() { document.getElementById('inAppToast').classList.add('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function escapeAttr(str) { return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+    function setSyncStatus(text, isError = false) {
+      const el = document.getElementById('syncStatus'); if (!el) return;
+      el.textContent = text;
+      el.className = isError ? "hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-600 dark:text-red-400" : "hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
+    }
+    function applyHeader() { const t = headerData.title || DEFAULT_HEADER.title; document.getElementById('siteTitle').textContent = t; document.title = t; }
+    function applyFooter() { const f = document.getElementById("siteFooter"), te = document.getElementById("footerText"), c = (footerNote || "").trim(); f.classList.toggle("hidden", !c); te.textContent = c; }
+
+    function updateAdminToolbarUI() {
+      const btn = document.getElementById('adminToggleBtn'), toolbar = document.getElementById('adminToolbar');
+      const superOnly = ['btnAddLevel', 'btnManageAdmins', 'btnHeaderSettings', 'btnFooterSettings', 'btnBgSettings', 'btnCountdownSettings', 'btnLoadBylaw'];
+      if (!isAnyAdmin()) { btn.textContent = 'admin'; toolbar.classList.add('hidden'); applyViewsBadge(); return; }
+      toolbar.classList.remove('hidden');
+      btn.textContent = isSuperAdmin ? 'admin ✓ (عام)' : `ليدر: ${getAdminManagedLevelName()} ✓`;
+      superOnly.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !isSuperAdmin); });
+      applyViewsBadge();
+    }
+
+    async function loadFromCloud() {
+      try {
+        setSyncStatus("جاري تحميل البيانات...");
+        const res = await fetch(`${BIN_URL}/latest`, { headers: { "X-Master-Key": MASTER_KEY } });
+        if (!res.ok) throw new Error();
+        const { record = {} } = await res.json();
+        hierarchy = normalizeHierarchy(record.levels || []);
+        localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
+        headerData = { ...DEFAULT_HEADER, ...(record.header || {}) };
+        savedBg = record.bg || ''; tasks = Array.isArray(record.tasks) ? record.tasks : [];
+        levelAdmins = record.levelAdmins || {}; homeNotice = record.homeNotice || null; footerNote = record.footerNote || '';
+        if (record.viewsConfig) viewsConfig = { ...viewsConfig, ...record.viewsConfig };
+        if (record.countdownConfig) countdownConfig = { ...countdownConfig, ...record.countdownConfig };
+        isInitialLoading = false;
+        applyHeader(); applySavedBg(); applyFooter(); applyViewsBadge(); renderView();
+        setSyncStatus("متصل بالسحابة ✓"); trackSessionVisitOnce();
+      } catch {
+        if (!hierarchy.length) hierarchy = createBylawHierarchy();
+        isInitialLoading = false;
+        applyHeader(); applySavedBg(); applyFooter(); applyViewsBadge(); renderView();
+        setSyncStatus("وضع محلي", true);
+      }
+    }
+
+    async function saveData() {
+      setSyncStatus("جاري الحفظ...");
+      try {
+        const res = await fetch(BIN_URL, {
+          method: "PUT", headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY },
+          body: JSON.stringify({ levels: hierarchy, header: headerData, bg: savedBg, tasks, levelAdmins, homeNotice, footerNote, viewsConfig, countdownConfig })
+        });
+        if (!res.ok) throw new Error();
+        localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
+        setSyncStatus("تم الحفظ ✓");
+      } catch { setSyncStatus("خطأ في الحفظ!", true); }
+    }
+
+    function openBgModal() { if (!isSuperAdmin) return alert('صلاحية الأدمن العام فقط.'); document.getElementById('bgModal').classList.remove('hidden'); }
+    async function setSiteBg(url) { if (!isSuperAdmin) return; savedBg = (url || '').trim(); applySavedBg(); closeModal('bgModal'); await saveData(); }
+    function handleFileUpload(event, targetInputId, maxWidth = 600, quality = 0.72) {
+      const file = event.target.files && event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); const r = img.width > maxWidth ? maxWidth / img.width : 1; c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); document.getElementById(targetInputId).value = c.toDataURL('image/jpeg', quality); }; img.src = e.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function getCurrentLevel() { return hierarchy.find(l => l.id === selectedLevelId) || null; }
+    function getCurrentTerm() { const lvl = getCurrentLevel(); return lvl ? (lvl.terms || []).find(t => t.id === selectedTermId) || null : null; }
+    function goHome() { selectedLevelId = null; selectedTermId = null; renderView(); }
+    function selectLevel(id) { selectedLevelId = id; selectedTermId = null; markLevelAsSeen(id); renderView(); }
+    function selectTerm(id) { selectedTermId = id; renderView(); }
+    function goBack() { if (selectedTermId) selectedTermId = null; else if (selectedLevelId) selectedLevelId = null; renderView(); }
+
+    function getCurrentNoticeScope() {
+      const lvl = getCurrentLevel(), term = getCurrentTerm();
+      if (lvl && term) return { key: `term:${lvl.id}:${term.id}`, label: `${lvl.name} ← ${term.name}`, get: () => term.popupNotice, set: v => term.popupNotice = v };
+      if (lvl) return { key: `level:${lvl.id}`, label: lvl.name, get: () => lvl.popupNotice, set: v => lvl.popupNotice = v };
+      return { key: "home", label: "الواجهة الرئيسية", get: () => homeNotice, set: v => homeNotice = v };
+    }
+    function maybeShowScopePopupNotice() {
+      if (isInitialLoading) return; const scope = getCurrentNoticeScope(), notice = scope.get(); if (!notice || !notice.text) return;
+      const seen = JSON.parse(localStorage.getItem(POPUP_SEEN_KEY) || "{}"), stamp = `${scope.key}:${notice.updatedAt || 0}`;
+      if (seen[scope.key] === stamp) return; activePopupKey = { scopeKey: scope.key, stamp };
+      document.getElementById("popupNoticeScope").textContent = `ملحوظة — ${scope.label}`; document.getElementById("popupNoticeText").textContent = notice.text; document.getElementById("popupNoticeModal").classList.remove("hidden");
+    }
+    function dismissPopupNotice() { document.getElementById("popupNoticeModal").classList.add("hidden"); if (activePopupKey) { const seen = JSON.parse(localStorage.getItem(POPUP_SEEN_KEY) || "{}"); seen[activePopupKey.scopeKey] = activePopupKey.stamp; localStorage.setItem(POPUP_SEEN_KEY, JSON.stringify(seen)); activePopupKey = null; } }
+
+    function openNoticeEditorModal() { const lvl = getCurrentLevel(); if (lvl && !canManageLevel(lvl.id)) return alert("ليس لديك صلاحية لهذا المستوى."); const scope = getCurrentNoticeScope(); document.getElementById("noticeEditorTargetLabel").textContent = `النطاق الحالي: ${scope.label}`; document.getElementById("noticeEditorInput").value = (scope.get() && scope.get().text) || ""; document.getElementById("noticeEditorModal").classList.remove("hidden"); }
+    async function saveCurrentScopeNotice() { const text = document.getElementById("noticeEditorInput").value.trim(); if (!text) return alert("اكتب نص الملحوظة الأول."); getCurrentNoticeScope().set({ text, updatedAt: Date.now() }); closeModal("noticeEditorModal"); await saveData(); maybeShowScopePopupNotice(); }
+    async function clearCurrentScopeNotice() { getCurrentNoticeScope().set(null); closeModal("noticeEditorModal"); await saveData(); }
+    function openFooterModal() { if (!isSuperAdmin) return; document.getElementById("footerInput").value = footerNote || ""; document.getElementById("footerModal").classList.remove("hidden"); }
+    async function saveFooterNote() { if (!isSuperAdmin) return; footerNote = document.getElementById("footerInput").value.trim(); applyFooter(); closeModal("footerModal"); await saveData(); }
+    function openLevelAdminsModal() { if (!isSuperAdmin) return; document.getElementById("levelAdminsList").innerHTML = hierarchy.map(lvl => `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-1"><label class="block font-bold">${lvl.name}</label><input type="text" data-level-id="${lvl.id}" value="${levelAdmins[lvl.id] || ''}" class="level-admin-pin-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono" /></div>`).join(''); document.getElementById("levelAdminsModal").classList.remove("hidden"); }
+    async function saveLevelAdmins() { if (!isSuperAdmin) return; const next = {}; document.querySelectorAll('.level-admin-pin-input').forEach(inp => { const val = inp.value.trim(); if (val) next[inp.getAttribute('data-level-id')] = val; }); levelAdmins = next; closeModal("levelAdminsModal"); await saveData(); }
+
+    function openTaskModal(taskId = '') { const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId); const sel = document.getElementById('taskLevelSelect'); sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join(''); if (taskId) { const t = tasks.find(x => x.id === taskId); if (!t || !canManageLevel(t.levelId)) return; document.getElementById('editTaskId').value = t.id; document.getElementById('taskTitleInput').value = t.title; sel.value = t.levelId; document.getElementById('taskDaysInput').value = t.days || 1; } else { document.getElementById('editTaskId').value = ''; document.getElementById('taskTitleInput').value = ''; sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; document.getElementById('taskDaysInput').value = 3; } document.getElementById('taskModal').classList.remove('hidden'); }
+    async function saveTask() { const id = document.getElementById('editTaskId').value, title = document.getElementById('taskTitleInput').value.trim(), levelId = document.getElementById('taskLevelSelect').value, days = Math.max(1, parseInt(document.getElementById('taskDaysInput').value, 10) || 1); if (!canManageLevel(levelId) || !title) return; const dueAt = Date.now() + days * 86400000; if (id) { const idx = tasks.findIndex(t => t.id === id); if (idx !== -1) tasks[idx] = { ...tasks[idx], title, levelId, days, dueAt }; } else tasks.unshift({ id: `task-${Date.now()}`, title, levelId, days, dueAt }); selectedLevelId = levelId; closeModal('taskModal'); renderView(); await saveData(); }
+    async function deleteTask(id) { const t = tasks.find(x => x.id === id); if (!t || !canManageLevel(t.levelId)) return; tasks = tasks.filter(x => x.id !== id); renderTasks(); await saveData(); }
+
+    function openBroadcastModal() { const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId); const sel = document.getElementById('broadcastLevelSelect'); sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join(''); sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; document.getElementById('broadcastMessageInput').value = ''; document.getElementById('broadcastModal').classList.remove('hidden'); }
+    async function sendLevelBroadcast() { const levelId = document.getElementById('broadcastLevelSelect').value, msg = document.getElementById('broadcastMessageInput').value.trim(); if (!canManageLevel(levelId) || !msg) return; const lvl = hierarchy.find(l => l.id === levelId); lvl.notices = lvl.notices || []; lvl.notices.unshift({ text: msg, date: new Date().toLocaleDateString('ar-EG') }); markLevelAsSeen(levelId); closeModal('broadcastModal'); renderView(); await saveData(); showInAppToast(`إشعار ${lvl.name}`, msg); }
+
+    function openLevelNoticesModal(event, levelId) { event.stopPropagation(); const lvl = hierarchy.find(l => l.id === levelId); if (!lvl) return; markLevelAsSeen(levelId); document.getElementById('noticesModalTitle').textContent = `إشعارات ${lvl.name}`; const notices = lvl.notices || []; document.getElementById('noticesModalList').innerHTML = notices.length ? notices.map((n, i) => `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-between gap-2"><div><p class="font-bold">${n.text}</p><span class="text-[11px] text-slate-500">${n.date || ''}</span></div>${canManageLevel(levelId) ? `<button onclick="deleteLevelNotice('${levelId}', ${i})" class="text-xs text-red-500 font-bold">حذف</button>` : ''}</div>`).join('') : `<p class="text-center text-slate-500 py-4">لا توجد إشعارات.</p>`; document.getElementById('levelNoticesModal').classList.remove('hidden'); }
+    async function deleteLevelNotice(levelId, idx) { const lvl = hierarchy.find(l => l.id === levelId); if (!lvl || !canManageLevel(levelId)) return; lvl.notices.splice(idx, 1); openLevelNoticesModal({ stopPropagation: () => {} }, levelId); await saveData(); }
+
+    function openAddLevelModal() { if (!isSuperAdmin) return; document.getElementById('newLevelName').value = ''; document.getElementById('newLevelSubtitle').value = ''; document.getElementById('addLevelModal').classList.remove('hidden'); }
+    async function saveNewLevel() { if (!isSuperAdmin) return; const name = document.getElementById('newLevelName').value.trim(); if (!name) return; hierarchy.push({ id: `level-${Date.now()}`, name, subtitle: document.getElementById('newLevelSubtitle').value.trim(), hidden: false, notices: [], popupNotice: null, terms: [{ id: `term-1-${Date.now()}`, name: "الترم الأول", popupNotice: null, courses: [] }] }); closeModal('addLevelModal'); renderView(); await saveData(); }
+    async function deleteLevel(e, id) { e.stopPropagation(); if (!isSuperAdmin || !confirm('حذف المستوى؟')) return; hierarchy = hierarchy.filter(l => l.id !== id); if (selectedLevelId === id) { selectedLevelId = null; selectedTermId = null; } renderView(); await saveData(); }
+    async function toggleHideLevel(e, id) { e.stopPropagation(); if (!isSuperAdmin) return; const lvl = hierarchy.find(l => l.id === id); if (lvl) { lvl.hidden = !lvl.hidden; renderView(); await saveData(); } }
+    async function toggleLevelSubscription(e, id) { e.stopPropagation(); let subs = getSubscribedLevels(); subs = subs.includes(id) ? subs.filter(x => x !== id) : [...subs, id]; saveSubscribedLevels(subs); markLevelAsSeen(id); renderView(); }
+
+    function openAddTermModal() { const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId); const sel = document.getElementById('termTargetLevelSelect'); sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join(''); sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; document.getElementById('newTermName').value = ''; document.getElementById('addTermModal').classList.remove('hidden'); }
+    async function saveNewTerm() { const levelId = document.getElementById('termTargetLevelSelect').value, name = document.getElementById('newTermName').value.trim(); if (!canManageLevel(levelId) || !name) return; const lvl = hierarchy.find(l => l.id === levelId); lvl.terms.push({ id: `term-${Date.now()}`, name, popupNotice: null, courses: [] }); selectedLevelId = levelId; closeModal('addTermModal'); renderView(); await saveData(); }
+    async function deleteTerm(e, levelId, termId) { e.stopPropagation(); if (!canManageLevel(levelId) || !confirm('حذف الترم؟')) return; const lvl = hierarchy.find(l => l.id === levelId); lvl.terms = lvl.terms.filter(t => t.id !== termId); if (selectedTermId === termId) selectedTermId = null; renderView(); await saveData(); }
+
+    function openEditLevelModal(e, id) { e.stopPropagation(); if (!isSuperAdmin) return; const lvl = hierarchy.find(l => l.id === id); document.getElementById('editNodeModalTitle').textContent = 'تعديل المستوى'; document.getElementById('editNodeType').value = 'level'; document.getElementById('editNodeLevelId').value = id; document.getElementById('editNodeName').value = lvl.name; document.getElementById('editNodeSubtitle').value = lvl.subtitle || ''; document.getElementById('editNodeSubtitleWrap').classList.remove('hidden'); document.getElementById('editNodeModal').classList.remove('hidden'); }
+    function openEditTermModal(e, levelId, termId) { e.stopPropagation(); if (!canManageLevel(levelId)) return; const term = hierarchy.find(l => l.id === levelId).terms.find(t => t.id === termId); document.getElementById('editNodeModalTitle').textContent = 'تعديل الترم'; document.getElementById('editNodeType').value = 'term'; document.getElementById('editNodeLevelId').value = levelId; document.getElementById('editNodeTermId').value = termId; document.getElementById('editNodeName').value = term.name; document.getElementById('editNodeSubtitleWrap').classList.add('hidden'); document.getElementById('editNodeModal').classList.remove('hidden'); }
+    async function saveNodeEdit() { const type = document.getElementById('editNodeType').value, levelId = document.getElementById('editNodeLevelId').value, termId = document.getElementById('editNodeTermId').value, name = document.getElementById('editNodeName').value.trim(); if (!canManageLevel(levelId) || !name) return; const lvl = hierarchy.find(l => l.id === levelId); if (type === 'level') { lvl.name = name; lvl.subtitle = document.getElementById('editNodeSubtitle').value.trim(); } else { const t = lvl.terms.find(x => x.id === termId); if (t) t.name = name; } closeModal('editNodeModal'); renderView(); await saveData(); }
+
+    function populateLevelSelect() { const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId); const sel = document.getElementById('modalLevelSelect'); sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join(''); sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; populateTermSelect(); }
+    function populateTermSelect() { const lvl = hierarchy.find(l => l.id === document.getElementById('modalLevelSelect').value); const sel = document.getElementById('modalTermSelect'); sel.innerHTML = (lvl && lvl.terms || []).map(t => `<option value="${t.id}">${t.name}</option>`).join(''); if (selectedTermId && (lvl.terms || []).some(t => t.id === selectedTermId)) sel.value = selectedTermId; }
+    function openAddCourseModal() { populateLevelSelect(); document.getElementById('addCourseModal').classList.remove('hidden'); }
+    async function saveNewCourse() { const lvlId = document.getElementById('modalLevelSelect').value, termId = document.getElementById('modalTermSelect').value, name = document.getElementById('newCourseName').value.trim(); if (!canManageLevel(lvlId) || !name) return; const term = hierarchy.find(l => l.id === lvlId).terms.find(t => t.id === termId); const firstLabel = document.getElementById('firstBtnLabel').value.trim(), firstUrl = document.getElementById('firstBtnUrl').value.trim() || 'https://drive.google.com'; term.courses.push({ id: Date.now(), name, code: document.getElementById('newCourseCode').value.trim() || 'NEW', coverImg: document.getElementById('newCourseImg').value.trim(), buttons: firstLabel ? [{ label: firstLabel, url: firstUrl }] : [] }); selectedLevelId = lvlId; selectedTermId = termId; closeModal('addCourseModal'); renderView(); await saveData(); }
+    function openEditCourseModal(id) { const c = getCurrentTerm().courses.find(x => x.id === id); document.getElementById('editCourseId').value = c.id; document.getElementById('editCourseName').value = c.name; document.getElementById('editCourseCode').value = c.code; document.getElementById('editCourseImg').value = c.coverImg || ''; document.getElementById('editCourseModal').classList.remove('hidden'); }
+    async function saveCourseEdit() { const id = Number(document.getElementById('editCourseId').value), c = getCurrentTerm().courses.find(x => x.id === id); c.name = document.getElementById('editCourseName').value.trim() || c.name; c.code = document.getElementById('editCourseCode').value.trim() || c.code; c.coverImg = document.getElementById('editCourseImg').value.trim(); closeModal('editCourseModal'); renderView(); await saveData(); }
+    async function deleteCourse(id) { if (!confirm('حذف المادة؟')) return; const term = getCurrentTerm(); term.courses = term.courses.filter(c => c.id !== id); renderView(); await saveData(); }
+
+    function openAddButtonModal(courseId) { document.getElementById('targetCourseId').value = courseId; document.getElementById('addButtonModal').classList.remove('hidden'); }
+    async function saveNewButton() { const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('targetCourseId').value)), label = document.getElementById('newBtnLabel').value.trim(); if (!c || !label) return; c.buttons.push({ label, url: document.getElementById('newBtnUrl').value.trim() || 'https://drive.google.com' }); closeModal('addButtonModal'); renderView(); await saveData(); }
+    function openEditButtonModal(courseId, idx) { const b = getCurrentTerm().courses.find(x => x.id === courseId).buttons[idx]; document.getElementById('editBtnCourseId').value = courseId; document.getElementById('editBtnIndex').value = idx; document.getElementById('editBtnLabel').value = b.label; document.getElementById('editBtnUrl').value = b.url; document.getElementById('editButtonModal').classList.remove('hidden'); }
+    async function saveButtonEdit() { const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('editBtnCourseId').value)), idx = Number(document.getElementById('editBtnIndex').value); c.buttons[idx] = { label: document.getElementById('editBtnLabel').value.trim() || c.buttons[idx].label, url: document.getElementById('editBtnUrl').value.trim() || c.buttons[idx].url }; closeModal('editButtonModal'); renderView(); await saveData(); }
+    async function deleteButton(courseId, idx) { const c = getCurrentTerm().courses.find(x => x.id === courseId); c.buttons.splice(idx, 1); renderView(); await saveData(); }
+
+    function openHeaderModal() { if (!isSuperAdmin) return; document.getElementById('editSiteTitle').value = headerData.title || ''; document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || ''; document.getElementById('editSiteBadge').value = headerData.badge || ''; document.getElementById('headerModal').classList.remove('hidden'); }
+    async function saveHeaderSettings() { if (!isSuperAdmin) return; headerData = { title: document.getElementById('editSiteTitle').value.trim() || DEFAULT_HEADER.title, logoUrl: document.getElementById('editSiteLogoUrl').value.trim(), badge: document.getElementById('editSiteBadge').value.trim() || DEFAULT_HEADER.badge }; applyHeader(); closeModal('headerModal'); await saveData(); }
+    async function loadBylawData() { if (!isSuperAdmin || !confirm('تحميل اللائحة؟')) return; hierarchy = createBylawHierarchy(); renderView(); await saveData(); }
+
+    function renderNavigation() { const b = document.getElementById('breadcrumbBar'), lvl = getCurrentLevel(), term = getCurrentTerm(); let html = `<button onclick="goHome()" class="text-blue-600 dark:text-blue-400 hover:underline">🏠 المستويات</button>`; if (lvl) html += ` / <button onclick="selectLevel('${lvl.id}')" class="hover:underline">${lvl.name}</button>`; if (term) html += ` / <span>${term.name}</span>`; b.innerHTML = html; document.getElementById('backBtnContainer').innerHTML = (lvl || term) ? `<button onclick="goBack()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">← رجوع</button>` : ''; }
+
+    function renderTasks() { const sec = document.getElementById('tasksSection'); if (!selectedLevelId || isInitialLoading) return sec.classList.add('hidden'); const list = tasks.filter(t => t.levelId === selectedLevelId); if (!list.length) return sec.classList.add('hidden'); sec.classList.remove('hidden'); document.getElementById('tasksCountBadge').textContent = `${list.length} مهام`; const editable = canManageLevel(selectedLevelId); document.getElementById('tasksList').innerHTML = list.map(t => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-rose-500/20 flex justify-between items-center gap-2"><span class="font-bold text-sm">${t.title}</span>${editable ? `<div class="flex gap-1"><button onclick="openTaskModal('${t.id}')" class="px-2 py-1 rounded bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteTask('${t.id}')" class="px-2 py-1 rounded bg-red-600/20 text-xs">🗑️</button></div>` : ''}</div>`).join(''); }
+
+    function renderView() {
+      renderNavigation(); renderTasks();
+      const grid = document.getElementById('viewGrid'), searchWrap = document.getElementById('searchContainer');
+      if (isInitialLoading && !isAnyAdmin()) { searchWrap.classList.add('hidden'); grid.className = "grid grid-cols-1 gap-4"; grid.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm font-bold text-slate-500">جاري تحميل المحتوى...</div>`; return; }
+      const lvl = getCurrentLevel(), term = getCurrentTerm();
+      grid.innerHTML = '';
+
+      if (!lvl) {
+        searchWrap.classList.add('hidden');
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5";
+        const subs = getSubscribedLevels(), seen = getSeenSignatures();
+        const levels = isSuperAdmin ? hierarchy : hierarchy.filter(l => !l.hidden || l.id === adminLevelId);
+        levels.forEach(l => {
+          const isSub = subs.includes(l.id), hasNew = isSub && seen[l.id] && seen[l.id] !== getLevelSignature(l);
+          const card = document.createElement('div'); card.onclick = () => selectLevel(l.id);
+          card.className = `cursor-pointer bg-white dark:bg-slate-900 hover:border-blue-500 rounded-2xl p-5 shadow border ${l.hidden ? 'border-dashed border-amber-500 opacity-75' : 'border-slate-200 dark:border-slate-800'} transition flex flex-col justify-between gap-3`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-1 mb-2 flex-wrap"><span class="px-2.5 py-0.5 rounded bg-blue-600/15 text-blue-500 text-xs font-extrabold">${(l.terms || []).length} ترم</span>${hasNew ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold">جديد</span>` : ''}${isSuperAdmin ? `<div class="flex gap-1"><button onclick="toggleHideLevel(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] font-bold">${l.hidden ? 'إظهار' : 'إخفاء'}</button><button onclick="openEditLevelModal(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-[10px]">✏️</button><button onclick="deleteLevel(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-red-600/20 text-[10px]">🗑️</button></div>` : ''}</div><h3 class="font-extrabold text-lg">${l.name}</h3><p class="text-xs text-slate-500 mt-1">${l.subtitle || ''}</p></div><div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between gap-1 text-xs font-bold"><button onclick="openLevelNoticesModal(event,'${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">الإشعارات (${(l.notices || []).length})</button><button onclick="toggleLevelSubscription(event,'${l.id}')" class="px-2.5 py-1 rounded-lg ${isSub ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800'}">${isSub ? 'مفعّلة ✓' : 'تفعيل'}</button></div>`;
+          grid.appendChild(card);
+        });
+        const countdownCard = buildFinalsCountdownCard();
+        if (countdownCard) {
+          if (countdownConfig.x !== null && countdownConfig.y !== null) document.body.appendChild(countdownCard);
+          else grid.appendChild(countdownCard);
+        }
+        maybeShowScopePopupNotice(); return;
+      }
+
+      const editable = canManageLevel(lvl.id);
+      if (!term) {
+        searchWrap.classList.add('hidden'); grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
+        (lvl.terms || []).forEach(t => {
+          const card = document.createElement('div'); card.onclick = () => selectTerm(t.id);
+          card.className = "cursor-pointer bg-white dark:bg-slate-900 hover:border-emerald-500 rounded-2xl p-6 shadow border border-slate-200 dark:border-slate-800 transition";
+          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="text-xs font-extrabold text-emerald-500">${lvl.name}</span>${editable ? `<div class="flex gap-1"><button onclick="openEditTermModal(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteTerm(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-red-600/20 text-xs">🗑️</button></div>` : ''}</div><h3 class="font-extrabold text-xl">${t.name}</h3>`;
+          grid.appendChild(card);
+        });
+        maybeShowScopePopupNotice(); return;
+      }
+
+      searchWrap.classList.remove('hidden'); grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      (term.courses || []).filter(c => (c.name || '').toLowerCase().includes(q) || (c.code || '').toLowerCase().includes(q)).forEach(c => {
+        const coverStyle = c.coverImg ? `background-image: linear-gradient(to top, rgba(15,23,42,0.92), rgba(15,23,42,0.45)), url('${c.coverImg}');` : `background: linear-gradient(135deg, #1e3a8a, #0f172a);`;
+        const btns = (c.buttons || []).map((b, i) => `<div class="flex items-center gap-1.5"><button type="button" onclick="openDriveViewer(event, '${escapeAttr(b.url)}', '${escapeAttr(b.label)}', '${escapeAttr(c.name)}')" class="flex-1 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-blue-500 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition"><span class="truncate">${b.label}</span><span class="text-[11px] text-blue-500">معاينة</span></button>${editable ? `<button onclick="openEditButtonModal(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteButton(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-red-600/20 text-xs">✕</button>` : ''}</div>`).join('');
+        const card = document.createElement('div'); card.className = "bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow border border-slate-200 dark:border-slate-800 flex flex-col";
+        card.innerHTML = `<div style="${coverStyle}" class="bg-cover bg-center p-5 text-white flex justify-between items-start gap-2"><div><span class="text-xs text-blue-300 font-bold">${c.code}</span><h3 class="font-extrabold text-lg mt-1">${c.name}</h3></div>${editable ? `<div class="flex gap-1"><button onclick="openEditCourseModal(${c.id})" class="px-2.5 py-1 rounded bg-emerald-600 text-xs">✏️</button><button onclick="deleteCourse(${c.id})" class="px-2.5 py-1 rounded bg-red-600 text-xs">حذف</button></div>` : ''}</div><div class="p-4 space-y-2 flex-1 flex flex-col justify-between"><div class="space-y-2">${btns}</div>${editable ? `<button onclick="openAddButtonModal(${c.id})" class="w-full mt-3 py-2 rounded-xl border-2 border-dashed border-blue-500/50 text-blue-400 text-xs font-extrabold">+ إضافة زرار</button>` : ''}</div>`;
+        grid.appendChild(card);
+      });
+      maybeShowScopePopupNotice();
+    }
+
+    function toggleAdminMode() {
+      if (isAnyAdmin()) { isSuperAdmin = false; adminLevelId = null; updateAdminToolbarUI(); renderView(); return; }
+      const entered = prompt("أدخل باسوورد الأدمن العام أو ليدر المستوى:"); if (!entered) return;
+      if (entered === ADMIN_PIN) { isSuperAdmin = true; adminLevelId = null; updateAdminToolbarUI(); renderView(); return; }
+      const lid = Object.keys(levelAdmins).find(k => levelAdmins[k] === entered);
+      if (lid) { isSuperAdmin = false; adminLevelId = lid; selectedLevelId = lid; updateAdminToolbarUI(); renderView(); } else alert("الباسوورد غلط!");
+    }
+
+    setInterval(() => {
+      if (selectedLevelId || isInitialLoading || !countdownConfig.enabled) return;
+      const card = document.getElementById("finalsCountdownCard");
+      const ex = getActiveExam();
+      if (!ex) { if (card) card.remove(); return; }
+      if (!card) { renderView(); return; }
+      const running = Date.now() >= ex.startMs;
+      const p = formatCountdownParts(running ? ex.endMs : ex.startMs);
+      const readout = document.getElementById("finalsTimerReadout");
+      if (readout) readout.textContent = `${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s`;
+    }, 1000);
+
+    initTheme(); initViewsDrag(); loadCachedHierarchy();
+    applyHeader(); applySavedBg(); applyFooter(); applyViewsBadge(); renderView(); loadFromCloud();
+  </script>
+</body>
+</html>
