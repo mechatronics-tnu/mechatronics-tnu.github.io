@@ -25,12 +25,6 @@
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
 
-  <!-- عداد الزوار (قابل للسحب للأدمن العام فقط ويُحفظ مكانه على JSONBin) -->
-  <div id="viewsBadge"
-    class="hidden fixed z-40 px-3 py-1.5 rounded-xl bg-slate-900/90 text-slate-100 border border-slate-700 text-xs font-extrabold shadow-lg backdrop-blur-sm select-none">
-    👁️ <span id="viewsCountText">0</span>
-  </div>
-
   <!-- نافذة الفولدرات الفرعية داخل الزرار المجمّع -->
   <div id="subFoldersModal" onclick="closeModal('subFoldersModal')" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
@@ -73,15 +67,15 @@
     </div>
   </div>
 
-  <!-- نافذة ملحوظة ديناميكية -->
+  <!-- نافذة ملحوظة ديناميكية قابلة للتخصيص بالكامل -->
   <div id="popupNoticeModal" onclick="dismissPopupNotice()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-amber-400/60 text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div id="popupNoticeCard" onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-amber-400/60 text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl transition">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <h3 id="popupNoticeScope" class="font-extrabold text-base text-amber-600 dark:text-amber-300">ملحوظة</h3>
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="popupNoticeDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+          <h3 id="popupNoticeScope" class="font-extrabold text-base text-amber-600 dark:text-amber-300 truncate">ملحوظة</h3>
         </div>
-        <button type="button" onclick="dismissPopupNotice()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs hover:bg-amber-400 transition">
+        <button id="popupNoticeCloseBtn" type="button" onclick="dismissPopupNotice()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs hover:bg-amber-400 transition shrink-0">
           OK
         </button>
       </div>
@@ -242,11 +236,39 @@
     </div>
   </div>
 
-  <!-- باقي النوافذ -->
+  <!-- تعديل ملحوظة المكان بالكامل (العنوان، النص، الزرار، الطابع، التفعيل) -->
   <div id="noticeEditorModal" onclick="closeModal('noticeEditorModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div><h3 class="font-extrabold text-lg">ملحوظة المكان الحالي</h3><p id="noticeEditorTargetLabel" class="text-xs text-slate-500 mt-1"></p></div>
-      <textarea id="noticeEditorInput" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <div><h3 class="font-extrabold text-lg">تعديل ملحوظة المكان بالكامل</h3><p id="noticeEditorTargetLabel" class="text-xs text-slate-500 mt-1"></p></div>
+      <div class="space-y-2.5 text-sm">
+        <label class="flex items-center gap-2 font-bold cursor-pointer">
+          <input id="noticeEnabledInput" type="checkbox" class="w-4 h-4 accent-amber-500" />
+          إظهار الملحوظة للطلاب
+        </label>
+        <div>
+          <label class="block font-bold mb-1 text-xs">عنوان الملحوظة</label>
+          <input id="noticeTitleInput" type="text" placeholder="مثال: تنبيه مهم" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-xs">نص الملحوظة</label>
+          <textarea id="noticeEditorInput" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1 text-xs">نص زرار الإغلاق</label>
+            <input id="noticeBtnTextInput" type="text" placeholder="OK" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-xs">لون / طابع النافذة</label>
+            <select id="noticeThemeInput" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+              <option value="amber">ذهبي (افتراضي)</option>
+              <option value="blue">أزرق</option>
+              <option value="rose">أحمر</option>
+              <option value="emerald">أخضر</option>
+            </select>
+          </div>
+        </div>
+      </div>
       <div class="flex items-center justify-between gap-2 pt-2">
         <button type="button" onclick="clearCurrentScopeNotice()" class="px-3.5 py-2 rounded-xl bg-red-600/15 text-red-600 text-xs font-extrabold">حذف الملحوظة</button>
         <div class="flex gap-2">
@@ -486,7 +508,6 @@
     const THEME_STORAGE_KEY = "mte_theme_mode_v1";
     const POPUP_SEEN_KEY = "mte_seen_popups_v1";
     const CACHE_KEY = "mte_cached_levels_v1";
-    const VISIT_SESSION_KEY = "mte_visit_counted_v1";
 
     const IMG_ELEC = "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80";
     const DEFAULT_HEADER = { title: "قسم ميكاترونيكس", badge: "م", logoUrl: "./logo.png.jpg" };
@@ -658,7 +679,6 @@
     let isSuperAdmin = false, adminLevelId = null, levelAdmins = {};
     let selectedLevelId = null, selectedTermId = null, hierarchy = [], isInitialLoading = true;
     let headerData = { ...DEFAULT_HEADER }, savedBg = '', tasks = [], homeNotice = null, footerNote = '', activePopupKey = null;
-    let viewsConfig = { enabled: true, count: 0, x: 90, y: 92 };
 
     function initTheme() { const saved = localStorage.getItem(THEME_STORAGE_KEY); document.documentElement.classList.toggle("dark", saved !== "light"); }
     function toggleDarkMode() { const isDark = document.documentElement.classList.toggle("dark"); localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light"); }
@@ -672,28 +692,6 @@
       else if (val.startsWith('linear-gradient') || val.startsWith('radial-gradient')) { bgEl.style.backgroundImage = 'none'; bgEl.style.background = val; }
       else { bgEl.style.background = 'none'; bgEl.style.backgroundImage = `url('${val}')`; }
     }
-
-    function applyViewsBadge() {
-      const badge = document.getElementById("viewsBadge"), countEl = document.getElementById("viewsCountText");
-      if (!badge || !countEl) return;
-      countEl.textContent = Number(viewsConfig.count || 0).toLocaleString("ar-EG");
-      if (!viewsConfig.enabled || isInitialLoading) return badge.classList.add("hidden");
-      badge.classList.remove("hidden");
-      badge.style.left = `${Math.min(95, Math.max(5, Number(viewsConfig.x) || 90))}%`;
-      badge.style.top = `${Math.min(95, Math.max(5, Number(viewsConfig.y) || 92))}%`;
-      badge.style.transform = "translate(-50%, -50%)";
-      badge.style.cursor = isSuperAdmin ? "grab" : "default";
-      badge.style.touchAction = isSuperAdmin ? "none" : "auto";
-    }
-    function initViewsDrag() {
-      const badge = document.getElementById("viewsBadge"); if (!badge) return;
-      let dragging = false;
-      badge.addEventListener("pointerdown", (e) => { if (!isSuperAdmin) return; dragging = true; badge.setPointerCapture(e.pointerId); badge.style.cursor = "grabbing"; });
-      badge.addEventListener("pointermove", (e) => { if (!dragging || !isSuperAdmin) return; viewsConfig.x = Number(Math.min(95, Math.max(5, (e.clientX / window.innerWidth) * 100)).toFixed(1)); viewsConfig.y = Number(Math.min(95, Math.max(5, (e.clientY / window.innerHeight) * 100)).toFixed(1)); applyViewsBadge(); });
-      const endDrag = async () => { if (!dragging) return; dragging = false; if (!isSuperAdmin) return; badge.style.cursor = "grab"; await saveData(); };
-      badge.addEventListener("pointerup", endDrag); badge.addEventListener("pointercancel", endDrag);
-    }
-    async function trackSessionVisitOnce() { if (sessionStorage.getItem(VISIT_SESSION_KEY)) return; sessionStorage.setItem(VISIT_SESSION_KEY, "1"); viewsConfig.count = Number(viewsConfig.count || 0) + 1; applyViewsBadge(); await saveData(); }
 
     function loadCachedHierarchy() {
       try { const raw = localStorage.getItem(CACHE_KEY); if (!raw) return false; const parsed = JSON.parse(raw); if (Array.isArray(parsed)) { hierarchy = normalizeHierarchy(parsed); isInitialLoading = false; return true; } } catch {}
@@ -734,11 +732,10 @@
     function updateAdminToolbarUI() {
       const btn = document.getElementById('adminToggleBtn'), toolbar = document.getElementById('adminToolbar');
       const superOnly = ['btnAddLevel', 'btnManageAdmins', 'btnHeaderSettings', 'btnFooterSettings', 'btnBgSettings', 'btnCountdownSettings', 'btnLoadBylaw'];
-      if (!isAnyAdmin()) { btn.textContent = 'admin'; toolbar.classList.add('hidden'); applyViewsBadge(); return; }
+      if (!isAnyAdmin()) { btn.textContent = 'admin'; toolbar.classList.add('hidden'); return; }
       toolbar.classList.remove('hidden');
       btn.textContent = isSuperAdmin ? 'admin ✓ (عام)' : `ليدر: ${getAdminManagedLevelName()} ✓`;
       superOnly.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !isSuperAdmin); });
-      applyViewsBadge();
     }
 
     async function loadFromCloud() {
@@ -752,15 +749,14 @@
         headerData = { ...DEFAULT_HEADER, ...(record.header || {}) };
         savedBg = record.bg || ''; tasks = Array.isArray(record.tasks) ? record.tasks : [];
         levelAdmins = record.levelAdmins || {}; homeNotice = record.homeNotice || null; footerNote = record.footerNote || '';
-        if (record.viewsConfig) viewsConfig = { ...viewsConfig, ...record.viewsConfig };
         if (record.countdownConfig) countdownConfig = { ...countdownConfig, ...record.countdownConfig };
         isInitialLoading = false;
-        applyHeader(); applySavedBg(); applyFooter(); applyViewsBadge(); renderView();
-        setSyncStatus("متصل بالسحابة ✓"); trackSessionVisitOnce();
+        applyHeader(); applySavedBg(); applyFooter(); renderView();
+        setSyncStatus("متصل بالسحابة ✓");
       } catch {
         if (!hierarchy.length) hierarchy = createBylawHierarchy();
         isInitialLoading = false;
-        applyHeader(); applySavedBg(); applyFooter(); applyViewsBadge(); renderView();
+        applyHeader(); applySavedBg(); applyFooter(); renderView();
         setSyncStatus("وضع محلي", true);
       }
     }
@@ -770,7 +766,7 @@
       try {
         const res = await fetch(BIN_URL, {
           method: "PUT", headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY },
-          body: JSON.stringify({ levels: hierarchy, header: headerData, bg: savedBg, tasks, levelAdmins, homeNotice, footerNote, viewsConfig, countdownConfig })
+          body: JSON.stringify({ levels: hierarchy, header: headerData, bg: savedBg, tasks, levelAdmins, homeNotice, footerNote, countdownConfig })
         });
         if (!res.ok) throw new Error();
         localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
@@ -800,17 +796,74 @@
       if (lvl) return { key: `level:${lvl.id}`, label: lvl.name, get: () => lvl.popupNotice, set: v => lvl.popupNotice = v };
       return { key: "home", label: "الواجهة الرئيسية", get: () => homeNotice, set: v => homeNotice = v };
     }
-    function maybeShowScopePopupNotice() {
-      if (isInitialLoading) return; const scope = getCurrentNoticeScope(), notice = scope.get(); if (!notice || !notice.text) return;
-      const seen = JSON.parse(localStorage.getItem(POPUP_SEEN_KEY) || "{}"), stamp = `${scope.key}:${notice.updatedAt || 0}`;
-      if (seen[scope.key] === stamp) return; activePopupKey = { scopeKey: scope.key, stamp };
-      document.getElementById("popupNoticeScope").textContent = `ملحوظة — ${scope.label}`; document.getElementById("popupNoticeText").textContent = notice.text; document.getElementById("popupNoticeModal").classList.remove("hidden");
-    }
-    function dismissPopupNotice() { document.getElementById("popupNoticeModal").classList.add("hidden"); if (activePopupKey) { const seen = JSON.parse(localStorage.getItem(POPUP_SEEN_KEY) || "{}"); seen[activePopupKey.scopeKey] = activePopupKey.stamp; localStorage.setItem(POPUP_SEEN_KEY, JSON.stringify(seen)); activePopupKey = null; } }
 
-    function openNoticeEditorModal() { const lvl = getCurrentLevel(); if (lvl && !canManageLevel(lvl.id)) return alert("ليس لديك صلاحية لهذا المستوى."); const scope = getCurrentNoticeScope(); document.getElementById("noticeEditorTargetLabel").textContent = `النطاق الحالي: ${scope.label}`; document.getElementById("noticeEditorInput").value = (scope.get() && scope.get().text) || ""; document.getElementById("noticeEditorModal").classList.remove("hidden"); }
-    async function saveCurrentScopeNotice() { const text = document.getElementById("noticeEditorInput").value.trim(); if (!text) return alert("اكتب نص الملحوظة الأول."); getCurrentNoticeScope().set({ text, updatedAt: Date.now() }); closeModal("noticeEditorModal"); await saveData(); maybeShowScopePopupNotice(); }
+    function applyNoticeTheme(theme) {
+      const card = document.getElementById("popupNoticeCard");
+      const dot = document.getElementById("popupNoticeDot");
+      const title = document.getElementById("popupNoticeScope");
+      const btn = document.getElementById("popupNoticeCloseBtn");
+      const map = {
+        blue: ["border-blue-400/60", "bg-blue-500", "text-blue-600 dark:text-blue-300", "bg-blue-600 text-white hover:bg-blue-500"],
+        rose: ["border-rose-400/60", "bg-rose-500", "text-rose-600 dark:text-rose-300", "bg-rose-600 text-white hover:bg-rose-500"],
+        emerald: ["border-emerald-400/60", "bg-emerald-500", "text-emerald-600 dark:text-emerald-300", "bg-emerald-600 text-white hover:bg-emerald-500"],
+        amber: ["border-amber-400/60", "bg-amber-400", "text-amber-600 dark:text-amber-300", "bg-amber-500 text-slate-950 hover:bg-amber-400"]
+      };
+      const [borderCls, dotCls, titleCls, btnCls] = map[theme] || map.amber;
+      card.className = `bg-white dark:bg-slate-900 border ${borderCls} text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl transition`;
+      dot.className = `w-2.5 h-2.5 rounded-full ${dotCls} shrink-0`;
+      title.className = `font-extrabold text-base ${titleCls} truncate`;
+      btn.className = `px-3.5 py-1.5 rounded-xl ${btnCls} font-extrabold text-xs transition shrink-0`;
+    }
+
+    function maybeShowScopePopupNotice() {
+      if (isInitialLoading) return;
+      const scope = getCurrentNoticeScope(), notice = scope.get();
+      if (!notice || notice.enabled === false || !notice.text) return;
+      const seen = JSON.parse(localStorage.getItem(POPUP_SEEN_KEY) || "{}"), stamp = `${scope.key}:${notice.updatedAt || 0}`;
+      if (seen[scope.key] === stamp) return;
+      activePopupKey = { scopeKey: scope.key, stamp };
+      applyNoticeTheme(notice.theme || "amber");
+      document.getElementById("popupNoticeScope").textContent = notice.title || `ملحوظة — ${scope.label}`;
+      document.getElementById("popupNoticeCloseBtn").textContent = notice.btnText || "OK";
+      document.getElementById("popupNoticeText").textContent = notice.text;
+      document.getElementById("popupNoticeModal").classList.remove("hidden");
+    }
+    function dismissPopupNotice() {
+      document.getElementById("popupNoticeModal").classList.add("hidden");
+      if (activePopupKey) {
+        const seen = JSON.parse(localStorage.getItem(POPUP_SEEN_KEY) || "{}");
+        seen[activePopupKey.scopeKey] = activePopupKey.stamp;
+        localStorage.setItem(POPUP_SEEN_KEY, JSON.stringify(seen));
+        activePopupKey = null;
+      }
+    }
+
+    function openNoticeEditorModal() {
+      const lvl = getCurrentLevel(); if (lvl && !canManageLevel(lvl.id)) return alert("ليس لديك صلاحية لهذا المستوى.");
+      const scope = getCurrentNoticeScope(), notice = scope.get() || {};
+      document.getElementById("noticeEditorTargetLabel").textContent = `النطاق الحالي: ${scope.label}`;
+      document.getElementById("noticeEnabledInput").checked = notice.enabled !== false;
+      document.getElementById("noticeTitleInput").value = notice.title || "";
+      document.getElementById("noticeEditorInput").value = notice.text || "";
+      document.getElementById("noticeBtnTextInput").value = notice.btnText || "OK";
+      document.getElementById("noticeThemeInput").value = notice.theme || "amber";
+      document.getElementById("noticeEditorModal").classList.remove("hidden");
+    }
+    async function saveCurrentScopeNotice() {
+      const text = document.getElementById("noticeEditorInput").value.trim();
+      if (!text) return alert("اكتب نص الملحوظة الأول.");
+      getCurrentNoticeScope().set({
+        enabled: document.getElementById("noticeEnabledInput").checked,
+        title: document.getElementById("noticeTitleInput").value.trim(),
+        text,
+        btnText: document.getElementById("noticeBtnTextInput").value.trim() || "OK",
+        theme: document.getElementById("noticeThemeInput").value || "amber",
+        updatedAt: Date.now()
+      });
+      closeModal("noticeEditorModal"); await saveData(); maybeShowScopePopupNotice();
+    }
     async function clearCurrentScopeNotice() { getCurrentNoticeScope().set(null); closeModal("noticeEditorModal"); await saveData(); }
+
     function openFooterModal() { if (!isSuperAdmin) return; document.getElementById("footerInput").value = footerNote || ""; document.getElementById("footerModal").classList.remove("hidden"); }
     async function saveFooterNote() { if (!isSuperAdmin) return; footerNote = document.getElementById("footerInput").value.trim(); applyFooter(); closeModal("footerModal"); await saveData(); }
     function openLevelAdminsModal() { if (!isSuperAdmin) return; document.getElementById("levelAdminsList").innerHTML = hierarchy.map(lvl => `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-1"><label class="block font-bold">${lvl.name}</label><input type="text" data-level-id="${lvl.id}" value="${levelAdmins[lvl.id] || ''}" class="level-admin-pin-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono" /></div>`).join(''); document.getElementById("levelAdminsModal").classList.remove("hidden"); }
@@ -967,8 +1020,8 @@
       if (readout) readout.textContent = `${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s`;
     }, 1000);
 
-    initTheme(); initViewsDrag(); loadCachedHierarchy();
-    applyHeader(); applySavedBg(); applyFooter(); applyViewsBadge(); renderView(); loadFromCloud();
+    initTheme(); loadCachedHierarchy();
+    applyHeader(); applySavedBg(); applyFooter(); renderView(); loadFromCloud();
   </script>
 </body>
 </html>
