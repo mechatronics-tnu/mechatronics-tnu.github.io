@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+here<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -6,7 +6,7 @@
   <title>قسم ميكاترونيكس</title>
   <link rel="icon" type="image/jpeg" href="./logo.png.jpg" />
   <link rel="apple-touch-icon" href="./logo.png.jpg" />
-  <link rel="preload" as="image" href="./course-bg.jpg" />
+  <link rel="preload" as="image" href="./logo.png.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -213,18 +213,18 @@
   <!-- نافذة تغيير خلفية الموقع الموحدة -->
   <div id="bgModal" onclick="closeModal('bgModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">تغيير خلفية الموقع (صورة واحدة)</h3>
+      <h3 class="font-extrabold text-lg">تغيير خلفية الموقع</h3>
       <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-        <button onclick="setSiteBg('./course-bg.jpg')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">الصورة الموحدة الافتراضية</button>
+        <button onclick="setSiteBg('./logo.png.jpg')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">الصورة الموحدة الافتراضية</button>
         <button onclick="setSiteBg('')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">بدون صورة</button>
       </div>
       <div class="space-y-2 text-sm">
-        <label class="block font-bold">ارفع صورة خلفية واحدة من جهازك:</label>
+        <label class="block font-bold">ارفع صورة خلفية من جهازك:</label>
         <input id="customBgFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'customBgUrl', 960, 0.65)"
           class="w-full text-xs file:mr-0 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-slate-800 file:text-white" />
         <label class="block font-bold pt-1">أو ضع رابط صورة مخصصة:</label>
         <div class="flex gap-2">
-          <input id="customBgUrl" type="text" placeholder="./course-bg.jpg أو https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+          <input id="customBgUrl" type="text" placeholder="./logo.png.jpg أو https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
           <button onclick="setSiteBg(document.getElementById('customBgUrl').value)" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold">تطبيق</button>
         </div>
       </div>
@@ -388,7 +388,7 @@
         <input id="editCourseName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="editCourseCode" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="editCourseFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'editCourseImg', 600, 0.72)" class="w-full text-xs" />
-        <input id="editCourseImg" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="editCourseImg" type="text" placeholder="اتركه فارغاً لاستخدام الصورة الموحدة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('editCourseModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
@@ -454,7 +454,7 @@
         <input id="newCourseName" type="text" placeholder="اسم المادة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="newCourseCode" type="text" placeholder="كود المادة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="newCourseFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'newCourseImg', 600, 0.72)" class="w-full text-xs" />
-        <input id="newCourseImg" type="text" placeholder="رابط صورة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="newCourseImg" type="text" placeholder="رابط صورة (اختياري)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="firstBtnLabel" type="text" placeholder="أول زرار (مثال: المحاضرات)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="firstBtnUrl" type="url" placeholder="لينك Google Drive" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
       </div>
@@ -508,8 +508,7 @@
     const POPUP_SEEN_KEY = "mte_seen_popups_v1";
     const CACHE_KEY = "mte_cached_levels_v1";
 
-    // صورة واحدة موحدة لكروت المواد ومنع ومضة الأزرق الغامق
-    const SINGLE_COURSE_BG = "./course-bg.jpg";
+    const SINGLE_COURSE_BG = "./logo.png.jpg";
     const DEFAULT_HEADER = { title: "قسم ميكاترونيكس", badge: "م", logoUrl: "./logo.png.jpg" };
 
     // جدول امتحانات الفاينل - المستوى الأول (2026/2027) بنفس ترتيب الجدول
@@ -609,6 +608,11 @@
     }
     function closeDriveViewer() { document.getElementById('driveViewerModal').classList.add('hidden'); document.getElementById('driveViewerFrame').src = ''; }
 
+    function openSubFolderFromModal(url, label, subtitle) {
+      closeModal('subFoldersModal');
+      openDriveViewer(null, url, label, subtitle);
+    }
+
     function openCourseButton(event, courseId, btnIndex) {
       if (event) event.preventDefault();
       const term = getCurrentTerm();
@@ -619,13 +623,14 @@
       if (subs.length) {
         document.getElementById('subFoldersTitle').textContent = btn.label || 'فولدرات القسم';
         document.getElementById('subFoldersSubtitle').textContent = course.name || '';
-        document.getElementById('subFoldersGrid').innerHTML = subs.map(s => `
-          <button type="button" onclick="closeModal('subFoldersModal'); openDriveViewer(event, '${escapeAttr(s.url)}', '${escapeAttr(s.label)}', '${escapeAttr(course.name + ' - ' + btn.label)}')"
+        document.getElementById('subFoldersGrid').innerHTML = subs.map(s => {
+          const subTitle = `${course.name} - ${btn.label}`;
+          return `<button type="button" onclick="openSubFolderFromModal('${escapeAttr(s.url)}', '${escapeAttr(s.label)}', '${escapeAttr(subTitle)}')"
             class="flex items-center justify-between px-4 py-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-amber-200 transition text-right">
             <span class="truncate">📁 ${s.label || 'فولدر'}</span>
             <span class="text-[11px] text-amber-700 dark:text-amber-300 shrink-0 mr-2">فتح ↗</span>
-          </button>
-        `).join('');
+          </button>`;
+        }).join('');
         document.getElementById('subFoldersModal').classList.remove('hidden');
         return;
       }
@@ -664,7 +669,7 @@
     }
 
     function makeCourse(id, name, code, coverImg) {
-      return { id, name, code, coverImg: SINGLE_COURSE_BG, buttons: [
+      return { id, name, code, coverImg: coverImg || SINGLE_COURSE_BG, buttons: [
         { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com", subFolders: [] },
         { label: "📝 الشيتات والحلول", url: "https://drive.google.com", subFolders: [] },
         { label: "🔬 المعمل والشفوي والملخصات", url: "https://drive.google.com", subFolders: [] }
@@ -700,7 +705,7 @@
       if (!Array.isArray(rawLevels)) return createBylawHierarchy();
       return rawLevels.map((lvl, idx) => ({ id: lvl.id || `level-${idx}`, name: lvl.name || `المستوى ${idx}`, subtitle: lvl.subtitle || "", hidden: Boolean(lvl.hidden), notices: Array.isArray(lvl.notices) ? lvl.notices : [], popupNotice: lvl.popupNotice || null,
         terms: Array.isArray(lvl.terms) ? lvl.terms.map((t, tIdx) => ({ id: t.id || `term-${tIdx + 1}`, name: t.name || `الترم ${tIdx + 1}`, popupNotice: t.popupNotice || null,
-          courses: Array.isArray(t.courses) ? t.courses.map(c => ({ ...c, coverImg: SINGLE_COURSE_BG, buttons: Array.isArray(c.buttons) ? c.buttons.map(b => ({ ...b, subFolders: Array.isArray(b.subFolders) ? b.subFolders : [] })) : [] })) : []
+          courses: Array.isArray(t.courses) ? t.courses.map(c => ({ ...c, coverImg: (c.coverImg || '').trim(), buttons: Array.isArray(c.buttons) ? c.buttons.map(b => ({ ...b, subFolders: Array.isArray(b.subFolders) ? b.subFolders : [] })) : [] })) : []
         })) : []
       }));
     }
@@ -890,9 +895,9 @@
     function populateLevelSelect() { const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId); const sel = document.getElementById('modalLevelSelect'); sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join(''); sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; populateTermSelect(); }
     function populateTermSelect() { const lvl = hierarchy.find(l => l.id === document.getElementById('modalLevelSelect').value); const sel = document.getElementById('modalTermSelect'); sel.innerHTML = (lvl && lvl.terms || []).map(t => `<option value="${t.id}">${t.name}</option>`).join(''); if (selectedTermId && (lvl.terms || []).some(t => t.id === selectedTermId)) sel.value = selectedTermId; }
     function openAddCourseModal() { populateLevelSelect(); document.getElementById('addCourseModal').classList.remove('hidden'); }
-    async function saveNewCourse() { const lvlId = document.getElementById('modalLevelSelect').value, termId = document.getElementById('modalTermSelect').value, name = document.getElementById('newCourseName').value.trim(); if (!canManageLevel(lvlId) || !name) return; const term = hierarchy.find(l => l.id === lvlId).terms.find(t => t.id === termId); const firstLabel = document.getElementById('firstBtnLabel').value.trim(), firstUrl = document.getElementById('firstBtnUrl').value.trim() || 'https://drive.google.com'; term.courses.push({ id: Date.now(), name, code: document.getElementById('newCourseCode').value.trim() || 'NEW', coverImg: SINGLE_COURSE_BG, buttons: firstLabel ? [{ label: firstLabel, url: firstUrl, subFolders: [] }] : [] }); selectedLevelId = lvlId; selectedTermId = termId; closeModal('addCourseModal'); renderView(); await saveData(); }
-    function openEditCourseModal(id) { const c = getCurrentTerm().courses.find(x => x.id === id); document.getElementById('editCourseId').value = c.id; document.getElementById('editCourseName').value = c.name; document.getElementById('editCourseCode').value = c.code; document.getElementById('editCourseImg').value = SINGLE_COURSE_BG; document.getElementById('editCourseModal').classList.remove('hidden'); }
-    async function saveCourseEdit() { const id = Number(document.getElementById('editCourseId').value), c = getCurrentTerm().courses.find(x => x.id === id); c.name = document.getElementById('editCourseName').value.trim() || c.name; c.code = document.getElementById('editCourseCode').value.trim() || c.code; c.coverImg = SINGLE_COURSE_BG; closeModal('editCourseModal'); renderView(); await saveData(); }
+    async function saveNewCourse() { const lvlId = document.getElementById('modalLevelSelect').value, termId = document.getElementById('modalTermSelect').value, name = document.getElementById('newCourseName').value.trim(); if (!canManageLevel(lvlId) || !name) return; const term = hierarchy.find(l => l.id === lvlId).terms.find(t => t.id === termId); const firstLabel = document.getElementById('firstBtnLabel').value.trim(), firstUrl = document.getElementById('firstBtnUrl').value.trim() || 'https://drive.google.com'; term.courses.push({ id: Date.now(), name, code: document.getElementById('newCourseCode').value.trim() || 'NEW', coverImg: (document.getElementById('newCourseImg').value || '').trim(), buttons: firstLabel ? [{ label: firstLabel, url: firstUrl, subFolders: [] }] : [] }); selectedLevelId = lvlId; selectedTermId = termId; closeModal('addCourseModal'); renderView(); await saveData(); }
+    function openEditCourseModal(id) { const c = getCurrentTerm().courses.find(x => x.id === id); document.getElementById('editCourseId').value = c.id; document.getElementById('editCourseName').value = c.name; document.getElementById('editCourseCode').value = c.code; document.getElementById('editCourseImg').value = c.coverImg || ''; document.getElementById('editCourseModal').classList.remove('hidden'); }
+    async function saveCourseEdit() { const id = Number(document.getElementById('editCourseId').value), c = getCurrentTerm().courses.find(x => x.id === id); c.name = document.getElementById('editCourseName').value.trim() || c.name; c.code = document.getElementById('editCourseCode').value.trim() || c.code; c.coverImg = (document.getElementById('editCourseImg').value || '').trim(); closeModal('editCourseModal'); renderView(); await saveData(); }
     async function deleteCourse(id) { if (!confirm('حذف المادة؟')) return; const term = getCurrentTerm(); term.courses = term.courses.filter(c => c.id !== id); renderView(); await saveData(); }
 
     function openAddButtonModal(courseId) { document.getElementById('targetCourseId').value = courseId; document.getElementById('newBtnLabel').value = ''; document.getElementById('newBtnUrl').value = ''; document.getElementById('newBtnMode').value = 'link'; document.getElementById('addSubFoldersRows').innerHTML = ''; toggleButtonModeInputs('add'); document.getElementById('addButtonModal').classList.remove('hidden'); }
@@ -951,7 +956,8 @@
       searchWrap.classList.remove('hidden'); grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       (term.courses || []).filter(c => (c.name || '').toLowerCase().includes(q) || (c.code || '').toLowerCase().includes(q)).forEach(c => {
-        const coverStyle = `background-color: #0f172a; background-image: linear-gradient(to top, rgba(15,23,42,0.92), rgba(15,23,42,0.45)), url('${SINGLE_COURSE_BG}');`;
+        const imgUrl = (c.coverImg && c.coverImg.trim()) ? c.coverImg.trim() : SINGLE_COURSE_BG;
+        const coverStyle = `background-color: #0f172a; background-image: linear-gradient(to top, rgba(15,23,42,0.92), rgba(15,23,42,0.45)), url('${escapeAttr(imgUrl)}');`;
         const btns = (c.buttons || []).map((b, i) => {
           const hasFolders = Array.isArray(b.subFolders) && b.subFolders.length > 0;
           return `<div class="flex items-center gap-1.5"><button type="button" onclick="openCourseButton(event, ${c.id}, ${i})" class="flex-1 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-blue-500 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition"><span class="truncate">${b.label}</span><span class="text-[11px] ${hasFolders ? 'text-amber-500' : 'text-blue-500'}">${hasFolders ? `فولدرات (${b.subFolders.length})` : 'معاينة'}</span></button>${editable ? `<button onclick="openEditButtonModal(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteButton(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-red-600/20 text-xs">✕</button>` : ''}</div>`;
