@@ -31,6 +31,20 @@
     👁️ <span id="viewsCountText">0</span>
   </div>
 
+  <!-- نافذة الفولدرات الفرعية داخل الزرار المجمّع -->
+  <div id="subFoldersModal" onclick="closeModal('subFoldersModal')" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 id="subFoldersTitle" class="font-extrabold text-lg text-slate-900 dark:text-slate-100"></h3>
+          <p id="subFoldersSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('subFoldersModal')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold">إغلاق ✕</button>
+      </div>
+      <div id="subFoldersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
   <!-- عارض المعاينة الداخلي لملفات وفولدرات Google Drive (ذهبي في الحالتين) -->
   <div id="driveViewerModal" onclick="closeDriveViewer()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
@@ -362,13 +376,30 @@
     </div>
   </div>
 
+  <!-- تعديل زرار التقسيمة (رابط مباشر أو قائمة فولدرات فرعية) -->
   <div id="editButtonModal" onclick="closeModal('editButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">تعديل زرار التقسيمة</h3>
       <input type="hidden" id="editBtnCourseId" /><input type="hidden" id="editBtnIndex" />
       <div class="space-y-3 text-sm">
-        <input id="editBtnLabel" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-        <input id="editBtnUrl" type="url" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="editBtnLabel" type="text" placeholder="اسم الزرار" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <div>
+          <label class="block font-bold mb-1">نوع الزرار</label>
+          <select id="editBtnMode" onchange="toggleButtonModeInputs('edit')" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold">
+            <option value="link">رابط Google Drive مباشر</option>
+            <option value="folders">قائمة فولدرات فرعية (أيقونات داخل الزرار)</option>
+          </select>
+        </div>
+        <div id="editBtnLinkWrap">
+          <input id="editBtnUrl" type="url" placeholder="رابط Google Drive" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+        <div id="editBtnFoldersWrap" class="hidden space-y-2.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold">الأيقونات / الفولدرات الفرعية</span>
+            <button type="button" onclick="addSubFolderRow('edit')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">+ إضافة أيقونة</button>
+          </div>
+          <div id="editSubFoldersRows" class="space-y-2"></div>
+        </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('editButtonModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
@@ -413,13 +444,30 @@
     </div>
   </div>
 
+  <!-- إضافة زرار تقسيمة جديد (رابط مباشر أو قائمة فولدرات فرعية) -->
   <div id="addButtonModal" onclick="closeModal('addButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">إضافة زرار تقسيمة جديد</h3>
       <input type="hidden" id="targetCourseId" />
       <div class="space-y-3 text-sm">
-        <input id="newBtnLabel" type="text" placeholder="اسم التقسيمة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
-        <input id="newBtnUrl" type="url" placeholder="رابط Google Drive" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="newBtnLabel" type="text" placeholder="اسم التقسيمة (مثال: المعمل والشفوي والملخصات)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <div>
+          <label class="block font-bold mb-1">نوع الزرار</label>
+          <select id="newBtnMode" onchange="toggleButtonModeInputs('add')" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold">
+            <option value="link">رابط Google Drive مباشر</option>
+            <option value="folders">قائمة فولدرات فرعية (أيقونات داخل الزرار)</option>
+          </select>
+        </div>
+        <div id="addBtnLinkWrap">
+          <input id="newBtnUrl" type="url" placeholder="رابط Google Drive" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        </div>
+        <div id="addBtnFoldersWrap" class="hidden space-y-2.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold">الأيقونات / الفولدرات الفرعية</span>
+            <button type="button" onclick="addSubFolderRow('add')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">+ إضافة أيقونة</button>
+          </div>
+          <div id="addSubFoldersRows" class="space-y-2"></div>
+        </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('addButtonModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
@@ -462,24 +510,14 @@
     function getActiveExam() {
       const now = Date.now();
       return FINALS_SCHEDULE
-        .map((ex, index) => ({
-          ...ex,
-          index,
-          startMs: new Date(ex.start).getTime(),
-          endMs: new Date(ex.end).getTime()
-        }))
+        .map((ex, index) => ({ ...ex, index, startMs: new Date(ex.start).getTime(), endMs: new Date(ex.end).getTime() }))
         .find(ex => !Number.isNaN(ex.startMs) && ex.endMs > now) || null;
     }
 
     function formatCountdownParts(targetMs) {
       const diff = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
       const pad = n => String(n).padStart(2, '0');
-      return {
-        d: Math.floor(diff / 86400),
-        h: pad(Math.floor((diff % 86400) / 3600)),
-        m: pad(Math.floor((diff % 3600) / 60)),
-        s: pad(diff % 60)
-      };
+      return { d: Math.floor(diff / 86400), h: pad(Math.floor((diff % 86400) / 3600)), m: pad(Math.floor((diff % 3600) / 60)), s: pad(diff % 60) };
     }
 
     function applyCountdownFloatingPos(card) {
@@ -503,78 +541,32 @@
     function attachCountdownDrag(card) {
       if (!card || card.dataset.dragBound) return;
       card.dataset.dragBound = "1";
-      card.addEventListener("pointerdown", (e) => {
-        if (!isSuperAdmin) return;
-        countdownDragState.active = true;
-        countdownDragState.cardEl = card;
-        card.setPointerCapture(e.pointerId);
-        card.style.cursor = "grabbing";
-      });
-      card.addEventListener("pointermove", (e) => {
-        if (!countdownDragState.active || !isSuperAdmin) return;
-        countdownConfig.x = Number(Math.min(90, Math.max(10, (e.clientX / window.innerWidth) * 100)).toFixed(1));
-        countdownConfig.y = Number(Math.min(90, Math.max(10, (e.clientY / window.innerHeight) * 100)).toFixed(1));
-        applyCountdownFloatingPos(card);
-      });
-      const stopDrag = async () => {
-        if (!countdownDragState.active) return;
-        countdownDragState.active = false;
-        card.style.cursor = "grab";
-        await saveData();
-      };
-      card.addEventListener("pointerup", stopDrag);
-      card.addEventListener("pointercancel", stopDrag);
+      card.addEventListener("pointerdown", (e) => { if (!isSuperAdmin) return; countdownDragState.active = true; countdownDragState.cardEl = card; card.setPointerCapture(e.pointerId); card.style.cursor = "grabbing"; });
+      card.addEventListener("pointermove", (e) => { if (!countdownDragState.active || !isSuperAdmin) return; countdownConfig.x = Number(Math.min(90, Math.max(10, (e.clientX / window.innerWidth) * 100)).toFixed(1)); countdownConfig.y = Number(Math.min(90, Math.max(10, (e.clientY / window.innerHeight) * 100)).toFixed(1)); applyCountdownFloatingPos(card); });
+      const stopDrag = async () => { if (!countdownDragState.active) return; countdownDragState.active = false; card.style.cursor = "grab"; await saveData(); };
+      card.addEventListener("pointerup", stopDrag); card.addEventListener("pointercancel", stopDrag);
     }
 
     function buildFinalsCountdownCard() {
       if (!countdownConfig.enabled || isInitialLoading) return null;
-      const ex = getActiveExam();
-      if (!ex) return null;
-      const now = Date.now();
-      const running = now >= ex.startMs;
-      const p = formatCountdownParts(running ? ex.endMs : ex.startMs);
+      const ex = getActiveExam(); if (!ex) return null;
+      const now = Date.now(), running = now >= ex.startMs, p = formatCountdownParts(running ? ex.endMs : ex.startMs);
       const remainingCount = FINALS_SCHEDULE.filter(i => new Date(i.end).getTime() > now).length;
-      const card = document.createElement('div');
-      card.id = "finalsCountdownCard";
+      const card = document.createElement('div'); card.id = "finalsCountdownCard";
       const titleSize = countdownConfig.size === "sm" ? "text-sm" : countdownConfig.size === "lg" ? "text-xl" : "text-base";
       card.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[11px] font-extrabold">⏳ ${running ? 'جاري الآن' : 'القادم'}</span>
           <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300">${remainingCount} مواد متبقية</span>
         </div>
-        <div>
-          <h3 class="font-extrabold ${titleSize} text-slate-900 dark:text-amber-200">${ex.subject}</h3>
-          <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${ex.room}</p>
-        </div>
-        <div id="finalsTimerReadout" dir="ltr" class="font-mono font-extrabold text-center py-2 px-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 text-amber-900 dark:text-amber-300 border border-amber-400/50 text-xs sm:text-sm">
-          ${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s
-        </div>`;
-      applyCountdownFloatingPos(card);
-      attachCountdownDrag(card);
-      return card;
+        <div><h3 class="font-extrabold ${titleSize} text-slate-900 dark:text-amber-200">${ex.subject}</h3><p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${ex.room}</p></div>
+        <div id="finalsTimerReadout" dir="ltr" class="font-mono font-extrabold text-center py-2 px-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 text-amber-900 dark:text-amber-300 border border-amber-400/50 text-xs sm:text-sm">${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s</div>`;
+      applyCountdownFloatingPos(card); attachCountdownDrag(card); return card;
     }
 
-    function openCountdownModal() {
-      if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
-      document.getElementById("countdownEnabledInput").checked = Boolean(countdownConfig.enabled);
-      document.getElementById("countdownSizeInput").value = countdownConfig.size || "md";
-      document.getElementById("countdownModal").classList.remove("hidden");
-    }
-    async function saveCountdownSettings() {
-      if (!isSuperAdmin) return;
-      countdownConfig.enabled = document.getElementById("countdownEnabledInput").checked;
-      countdownConfig.size = document.getElementById("countdownSizeInput").value || "md";
-      closeModal("countdownModal");
-      renderView();
-      await saveData();
-    }
-    async function resetCountdownPosition() {
-      if (!isSuperAdmin) return;
-      countdownConfig.x = null; countdownConfig.y = null;
-      closeModal("countdownModal");
-      renderView();
-      await saveData();
-    }
+    function openCountdownModal() { if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط."); document.getElementById("countdownEnabledInput").checked = Boolean(countdownConfig.enabled); document.getElementById("countdownSizeInput").value = countdownConfig.size || "md"; document.getElementById("countdownModal").classList.remove("hidden"); }
+    async function saveCountdownSettings() { if (!isSuperAdmin) return; countdownConfig.enabled = document.getElementById("countdownEnabledInput").checked; countdownConfig.size = document.getElementById("countdownSizeInput").value || "md"; closeModal("countdownModal"); renderView(); await saveData(); }
+    async function resetCountdownPosition() { if (!isSuperAdmin) return; countdownConfig.x = null; countdownConfig.y = null; closeModal("countdownModal"); renderView(); await saveData(); }
 
     function toDrivePreviewUrl(url) {
       if (!url) return '';
@@ -596,11 +588,65 @@
     }
     function closeDriveViewer() { document.getElementById('driveViewerModal').classList.add('hidden'); document.getElementById('driveViewerFrame').src = ''; }
 
+    function openCourseButton(event, courseId, btnIndex) {
+      if (event) event.preventDefault();
+      const term = getCurrentTerm();
+      const course = term && (term.courses || []).find(c => c.id === Number(courseId));
+      const btn = course && (course.buttons || [])[Number(btnIndex)];
+      if (!btn) return;
+      const subs = Array.isArray(btn.subFolders) ? btn.subFolders.filter(s => s && (s.label || s.url)) : [];
+      if (subs.length) {
+        document.getElementById('subFoldersTitle').textContent = btn.label || 'فولدرات القسم';
+        document.getElementById('subFoldersSubtitle').textContent = course.name || '';
+        document.getElementById('subFoldersGrid').innerHTML = subs.map(s => `
+          <button type="button" onclick="closeModal('subFoldersModal'); openDriveViewer(event, '${escapeAttr(s.url)}', '${escapeAttr(s.label)}', '${escapeAttr(course.name + ' - ' + btn.label)}')"
+            class="flex items-center justify-between px-4 py-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-amber-200 transition text-right">
+            <span class="truncate">📁 ${s.label || 'فولدر'}</span>
+            <span class="text-[11px] text-amber-700 dark:text-amber-300 shrink-0 mr-2">فتح ↗</span>
+          </button>
+        `).join('');
+        document.getElementById('subFoldersModal').classList.remove('hidden');
+        return;
+      }
+      openDriveViewer(event, btn.url, btn.label, course.name);
+    }
+
+    function toggleButtonModeInputs(prefix) {
+      const isEdit = prefix === 'edit';
+      const mode = document.getElementById(isEdit ? 'editBtnMode' : 'newBtnMode').value;
+      document.getElementById(isEdit ? 'editBtnLinkWrap' : 'addBtnLinkWrap').classList.toggle('hidden', mode === 'folders');
+      document.getElementById(isEdit ? 'editBtnFoldersWrap' : 'addBtnFoldersWrap').classList.toggle('hidden', mode !== 'folders');
+      const container = document.getElementById(isEdit ? 'editSubFoldersRows' : 'addSubFoldersRows');
+      if (mode === 'folders' && !container.children.length) addSubFolderRow(prefix, 'ملخصات', '');
+    }
+
+    function addSubFolderRow(prefix, label = '', url = '') {
+      const isEdit = prefix === 'edit';
+      const container = document.getElementById(isEdit ? 'editSubFoldersRows' : 'addSubFoldersRows');
+      const row = document.createElement('div');
+      row.className = 'subfolder-row flex flex-col sm:flex-row gap-1.5';
+      row.innerHTML = `
+        <input type="text" value="${escapeAttr(label)}" placeholder="اسم الأيقونة (مثال: ملخصات)" class="sf-label flex-1 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+        <input type="url" value="${escapeAttr(url)}" placeholder="لينك Google Drive" class="sf-url flex-1 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs" />
+        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 rounded-xl bg-red-600/20 text-red-500 text-xs font-extrabold">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function collectSubFolders(prefix) {
+      const isEdit = prefix === 'edit';
+      const rows = Array.from(document.querySelectorAll(`#${isEdit ? 'editSubFoldersRows' : 'addSubFoldersRows'} .subfolder-row`));
+      return rows.map(r => ({
+        label: (r.querySelector('.sf-label').value || '').trim(),
+        url: (r.querySelector('.sf-url').value || '').trim() || 'https://drive.google.com'
+      })).filter(s => s.label || s.url !== 'https://drive.google.com');
+    }
+
     function makeCourse(id, name, code, coverImg) {
       return { id, name, code, coverImg, buttons: [
-        { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com" },
-        { label: "📝 الشيتات والحلول", url: "https://drive.google.com" },
-        { label: "🔬 المعمل والملخصات", url: "https://drive.google.com" }
+        { label: "📂 المحاضرات (Lectures)", url: "https://drive.google.com", subFolders: [] },
+        { label: "📝 الشيتات والحلول", url: "https://drive.google.com", subFolders: [] },
+        { label: "🔬 المعمل والشفوي والملخصات", url: "https://drive.google.com", subFolders: [] }
       ]};
     }
     function createBylawHierarchy() {
@@ -655,7 +701,11 @@
     }
     function normalizeHierarchy(rawLevels) {
       if (!Array.isArray(rawLevels)) return createBylawHierarchy();
-      return rawLevels.map((lvl, idx) => ({ id: lvl.id || `level-${idx}`, name: lvl.name || `المستوى ${idx}`, subtitle: lvl.subtitle || "", hidden: Boolean(lvl.hidden), notices: Array.isArray(lvl.notices) ? lvl.notices : [], popupNotice: lvl.popupNotice || null, terms: Array.isArray(lvl.terms) ? lvl.terms.map((t, tIdx) => ({ id: t.id || `term-${tIdx + 1}`, name: t.name || `الترم ${tIdx + 1}`, popupNotice: t.popupNotice || null, courses: Array.isArray(t.courses) ? t.courses : [] })) : [] }));
+      return rawLevels.map((lvl, idx) => ({ id: lvl.id || `level-${idx}`, name: lvl.name || `المستوى ${idx}`, subtitle: lvl.subtitle || "", hidden: Boolean(lvl.hidden), notices: Array.isArray(lvl.notices) ? lvl.notices : [], popupNotice: lvl.popupNotice || null,
+        terms: Array.isArray(lvl.terms) ? lvl.terms.map((t, tIdx) => ({ id: t.id || `term-${tIdx + 1}`, name: t.name || `الترم ${tIdx + 1}`, popupNotice: t.popupNotice || null,
+          courses: Array.isArray(t.courses) ? t.courses.map(c => ({ ...c, buttons: Array.isArray(c.buttons) ? c.buttons.map(b => ({ ...b, subFolders: Array.isArray(b.subFolders) ? b.subFolders : [] })) : [] })) : []
+        })) : []
+      }));
     }
     function getLevelSignature(lvl) { return JSON.stringify({ terms: (lvl.terms || []).map(t => ({ name: t.name, courses: (t.courses || []).map(c => c.name) })), notices: lvl.notices || [] }); }
     function getSubscribedLevels() { try { return JSON.parse(localStorage.getItem(SUBS_STORAGE_KEY) || "[]"); } catch { return []; } }
@@ -793,15 +843,46 @@
     function populateLevelSelect() { const allowed = isSuperAdmin ? hierarchy : hierarchy.filter(l => l.id === adminLevelId); const sel = document.getElementById('modalLevelSelect'); sel.innerHTML = allowed.map(l => `<option value="${l.id}">${l.name}</option>`).join(''); sel.value = selectedLevelId || (allowed[0] && allowed[0].id) || ''; populateTermSelect(); }
     function populateTermSelect() { const lvl = hierarchy.find(l => l.id === document.getElementById('modalLevelSelect').value); const sel = document.getElementById('modalTermSelect'); sel.innerHTML = (lvl && lvl.terms || []).map(t => `<option value="${t.id}">${t.name}</option>`).join(''); if (selectedTermId && (lvl.terms || []).some(t => t.id === selectedTermId)) sel.value = selectedTermId; }
     function openAddCourseModal() { populateLevelSelect(); document.getElementById('addCourseModal').classList.remove('hidden'); }
-    async function saveNewCourse() { const lvlId = document.getElementById('modalLevelSelect').value, termId = document.getElementById('modalTermSelect').value, name = document.getElementById('newCourseName').value.trim(); if (!canManageLevel(lvlId) || !name) return; const term = hierarchy.find(l => l.id === lvlId).terms.find(t => t.id === termId); const firstLabel = document.getElementById('firstBtnLabel').value.trim(), firstUrl = document.getElementById('firstBtnUrl').value.trim() || 'https://drive.google.com'; term.courses.push({ id: Date.now(), name, code: document.getElementById('newCourseCode').value.trim() || 'NEW', coverImg: document.getElementById('newCourseImg').value.trim(), buttons: firstLabel ? [{ label: firstLabel, url: firstUrl }] : [] }); selectedLevelId = lvlId; selectedTermId = termId; closeModal('addCourseModal'); renderView(); await saveData(); }
+    async function saveNewCourse() { const lvlId = document.getElementById('modalLevelSelect').value, termId = document.getElementById('modalTermSelect').value, name = document.getElementById('newCourseName').value.trim(); if (!canManageLevel(lvlId) || !name) return; const term = hierarchy.find(l => l.id === lvlId).terms.find(t => t.id === termId); const firstLabel = document.getElementById('firstBtnLabel').value.trim(), firstUrl = document.getElementById('firstBtnUrl').value.trim() || 'https://drive.google.com'; term.courses.push({ id: Date.now(), name, code: document.getElementById('newCourseCode').value.trim() || 'NEW', coverImg: document.getElementById('newCourseImg').value.trim(), buttons: firstLabel ? [{ label: firstLabel, url: firstUrl, subFolders: [] }] : [] }); selectedLevelId = lvlId; selectedTermId = termId; closeModal('addCourseModal'); renderView(); await saveData(); }
     function openEditCourseModal(id) { const c = getCurrentTerm().courses.find(x => x.id === id); document.getElementById('editCourseId').value = c.id; document.getElementById('editCourseName').value = c.name; document.getElementById('editCourseCode').value = c.code; document.getElementById('editCourseImg').value = c.coverImg || ''; document.getElementById('editCourseModal').classList.remove('hidden'); }
     async function saveCourseEdit() { const id = Number(document.getElementById('editCourseId').value), c = getCurrentTerm().courses.find(x => x.id === id); c.name = document.getElementById('editCourseName').value.trim() || c.name; c.code = document.getElementById('editCourseCode').value.trim() || c.code; c.coverImg = document.getElementById('editCourseImg').value.trim(); closeModal('editCourseModal'); renderView(); await saveData(); }
     async function deleteCourse(id) { if (!confirm('حذف المادة؟')) return; const term = getCurrentTerm(); term.courses = term.courses.filter(c => c.id !== id); renderView(); await saveData(); }
 
-    function openAddButtonModal(courseId) { document.getElementById('targetCourseId').value = courseId; document.getElementById('addButtonModal').classList.remove('hidden'); }
-    async function saveNewButton() { const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('targetCourseId').value)), label = document.getElementById('newBtnLabel').value.trim(); if (!c || !label) return; c.buttons.push({ label, url: document.getElementById('newBtnUrl').value.trim() || 'https://drive.google.com' }); closeModal('addButtonModal'); renderView(); await saveData(); }
-    function openEditButtonModal(courseId, idx) { const b = getCurrentTerm().courses.find(x => x.id === courseId).buttons[idx]; document.getElementById('editBtnCourseId').value = courseId; document.getElementById('editBtnIndex').value = idx; document.getElementById('editBtnLabel').value = b.label; document.getElementById('editBtnUrl').value = b.url; document.getElementById('editButtonModal').classList.remove('hidden'); }
-    async function saveButtonEdit() { const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('editBtnCourseId').value)), idx = Number(document.getElementById('editBtnIndex').value); c.buttons[idx] = { label: document.getElementById('editBtnLabel').value.trim() || c.buttons[idx].label, url: document.getElementById('editBtnUrl').value.trim() || c.buttons[idx].url }; closeModal('editButtonModal'); renderView(); await saveData(); }
+    function openAddButtonModal(courseId) {
+      document.getElementById('targetCourseId').value = courseId;
+      document.getElementById('newBtnLabel').value = '';
+      document.getElementById('newBtnUrl').value = '';
+      document.getElementById('newBtnMode').value = 'link';
+      document.getElementById('addSubFoldersRows').innerHTML = '';
+      toggleButtonModeInputs('add');
+      document.getElementById('addButtonModal').classList.remove('hidden');
+    }
+    async function saveNewButton() {
+      const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('targetCourseId').value)), label = document.getElementById('newBtnLabel').value.trim();
+      if (!c || !label) return;
+      const mode = document.getElementById('newBtnMode').value;
+      const subFolders = mode === 'folders' ? collectSubFolders('add') : [];
+      c.buttons.push({ label, url: document.getElementById('newBtnUrl').value.trim() || 'https://drive.google.com', subFolders });
+      closeModal('addButtonModal'); renderView(); await saveData();
+    }
+    function openEditButtonModal(courseId, idx) {
+      const b = getCurrentTerm().courses.find(x => x.id === courseId).buttons[idx];
+      document.getElementById('editBtnCourseId').value = courseId; document.getElementById('editBtnIndex').value = idx;
+      document.getElementById('editBtnLabel').value = b.label; document.getElementById('editBtnUrl').value = b.url || '';
+      const hasFolders = Array.isArray(b.subFolders) && b.subFolders.length > 0;
+      document.getElementById('editBtnMode').value = hasFolders ? 'folders' : 'link';
+      const container = document.getElementById('editSubFoldersRows'); container.innerHTML = '';
+      if (hasFolders) b.subFolders.forEach(sf => addSubFolderRow('edit', sf.label, sf.url));
+      toggleButtonModeInputs('edit');
+      document.getElementById('editButtonModal').classList.remove('hidden');
+    }
+    async function saveButtonEdit() {
+      const c = getCurrentTerm().courses.find(x => x.id === Number(document.getElementById('editBtnCourseId').value)), idx = Number(document.getElementById('editBtnIndex').value);
+      const mode = document.getElementById('editBtnMode').value;
+      const subFolders = mode === 'folders' ? collectSubFolders('edit') : [];
+      c.buttons[idx] = { label: document.getElementById('editBtnLabel').value.trim() || c.buttons[idx].label, url: document.getElementById('editBtnUrl').value.trim() || c.buttons[idx].url || 'https://drive.google.com', subFolders };
+      closeModal('editButtonModal'); renderView(); await saveData();
+    }
     async function deleteButton(courseId, idx) { const c = getCurrentTerm().courses.find(x => x.id === courseId); c.buttons.splice(idx, 1); renderView(); await saveData(); }
 
     function openHeaderModal() { if (!isSuperAdmin) return; document.getElementById('editSiteTitle').value = headerData.title || ''; document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || ''; document.getElementById('editSiteBadge').value = headerData.badge || ''; document.getElementById('headerModal').classList.remove('hidden'); }
@@ -855,7 +936,10 @@
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       (term.courses || []).filter(c => (c.name || '').toLowerCase().includes(q) || (c.code || '').toLowerCase().includes(q)).forEach(c => {
         const coverStyle = c.coverImg ? `background-image: linear-gradient(to top, rgba(15,23,42,0.92), rgba(15,23,42,0.45)), url('${c.coverImg}');` : `background: linear-gradient(135deg, #1e3a8a, #0f172a);`;
-        const btns = (c.buttons || []).map((b, i) => `<div class="flex items-center gap-1.5"><button type="button" onclick="openDriveViewer(event, '${escapeAttr(b.url)}', '${escapeAttr(b.label)}', '${escapeAttr(c.name)}')" class="flex-1 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-blue-500 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition"><span class="truncate">${b.label}</span><span class="text-[11px] text-blue-500">معاينة</span></button>${editable ? `<button onclick="openEditButtonModal(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteButton(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-red-600/20 text-xs">✕</button>` : ''}</div>`).join('');
+        const btns = (c.buttons || []).map((b, i) => {
+          const hasFolders = Array.isArray(b.subFolders) && b.subFolders.length > 0;
+          return `<div class="flex items-center gap-1.5"><button type="button" onclick="openCourseButton(event, ${c.id}, ${i})" class="flex-1 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-blue-500 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition"><span class="truncate">${b.label}</span><span class="text-[11px] ${hasFolders ? 'text-amber-500' : 'text-blue-500'}">${hasFolders ? `فولدرات (${b.subFolders.length})` : 'معاينة'}</span></button>${editable ? `<button onclick="openEditButtonModal(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteButton(${c.id},${i})" class="px-2.5 py-2.5 rounded-xl bg-red-600/20 text-xs">✕</button>` : ''}</div>`;
+        }).join('');
         const card = document.createElement('div'); card.className = "bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow border border-slate-200 dark:border-slate-800 flex flex-col";
         card.innerHTML = `<div style="${coverStyle}" class="bg-cover bg-center p-5 text-white flex justify-between items-start gap-2"><div><span class="text-xs text-blue-300 font-bold">${c.code}</span><h3 class="font-extrabold text-lg mt-1">${c.name}</h3></div>${editable ? `<div class="flex gap-1"><button onclick="openEditCourseModal(${c.id})" class="px-2.5 py-1 rounded bg-emerald-600 text-xs">✏️</button><button onclick="deleteCourse(${c.id})" class="px-2.5 py-1 rounded bg-red-600 text-xs">حذف</button></div>` : ''}</div><div class="p-4 space-y-2 flex-1 flex flex-col justify-between"><div class="space-y-2">${btns}</div>${editable ? `<button onclick="openAddButtonModal(${c.id})" class="w-full mt-3 py-2 rounded-xl border-2 border-dashed border-blue-500/50 text-blue-400 text-xs font-extrabold">+ إضافة زرار</button>` : ''}</div>`;
         grid.appendChild(card);
