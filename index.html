@@ -113,6 +113,11 @@
           جاري التحميل...
         </span>
 
+        <a id="whatsappContactBtn" href="#" target="_blank" rel="noopener noreferrer"
+           class="px-3 py-2 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-sm font-bold hover:bg-emerald-600/25 transition">
+          💬 واتساب
+        </a>
+
         <button onclick="toggleDarkMode()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           🌓 المظهر
         </button>
@@ -405,7 +410,8 @@
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg">تعديل العنوان والشعار</h3>
       <div class="space-y-3 text-sm">
-        <input id="editSiteTitle" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="editSiteTitle" type="text" placeholder="عنوان الموقع" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
+        <input id="editSiteWhatsapp" type="text" dir="ltr" placeholder="رقم الواتساب (مثال: 201000000000)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono" />
         <input id="editSiteLogoFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'editSiteLogoUrl', 240, 0.8)" class="w-full text-xs" />
         <input id="editSiteLogoUrl" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="editSiteBadge" type="text" maxlength="2" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
@@ -480,6 +486,7 @@
     const POPUP_SEEN_KEY = "mte_seen_popups_v1";
     const CACHE_KEY = "mte_cached_levels_v1";
     const BG_CACHE_KEY = "mte_cached_bg_v1";
+    const WA_CACHE_KEY = "mte_whatsapp_number_v1";
 
     const IMG_ELEC = "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80";
     const DEFAULT_HEADER = { title: "قسم ميكاترونيكس", badge: "م", logoUrl: "./logo.png.jpg" };
@@ -657,6 +664,7 @@
     let isSuperAdmin = false, adminLevelId = null, levelAdmins = {};
     let selectedLevelId = null, selectedTermId = null, hierarchy = [], isInitialLoading = true;
     let headerData = { ...DEFAULT_HEADER }, savedBg = localStorage.getItem(BG_CACHE_KEY) || '', tasks = [], homeNotice = null, footerNote = '', activePopupKey = null;
+    let whatsappNumber = localStorage.getItem(WA_CACHE_KEY) || '';
 
     function initTheme() { const saved = localStorage.getItem(THEME_STORAGE_KEY); document.documentElement.classList.toggle("dark", saved !== "light"); }
     function toggleDarkMode() { const isDark = document.documentElement.classList.toggle("dark"); localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light"); }
@@ -669,6 +677,23 @@
       if (!val) { bgEl.style.backgroundImage = 'none'; bgEl.style.background = 'none'; }
       else if (val.startsWith('linear-gradient') || val.startsWith('radial-gradient')) { bgEl.style.backgroundImage = 'none'; bgEl.style.background = val; }
       else { bgEl.style.background = 'none'; bgEl.style.backgroundImage = `url('${val}')`; }
+    }
+
+    function applyWhatsappButton() {
+      const btn = document.getElementById('whatsappContactBtn');
+      if (!btn) return;
+      const clean = String(whatsappNumber || '').replace(/\D/g, '');
+      if (!clean) {
+        btn.href = '#';
+        btn.onclick = (e) => {
+          e.preventDefault();
+          showInAppToast("رقم الواتساب غير مضبوط", "ادخل كأدمن عام من (العنوان والشعار) لإضافة رقم الواتساب.");
+        };
+        return;
+      }
+      btn.onclick = null;
+      const msg = encodeURIComponent("مرحباً عمر، عندي ملحوظة بخصوص قسم ميكاترونيكس: ");
+      btn.href = `https://wa.me/${clean}?text=${msg}`;
     }
 
     function loadCachedHierarchy() {
@@ -704,7 +729,7 @@
       el.textContent = text;
       el.className = isError ? "hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-600 dark:text-red-400" : "hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
     }
-    function applyHeader() { const t = headerData.title || DEFAULT_HEADER.title; document.getElementById('siteTitle').textContent = t; document.title = t; }
+    function applyHeader() { const t = headerData.title || DEFAULT_HEADER.title; document.getElementById('siteTitle').textContent = t; document.title = t; applyWhatsappButton(); }
     function applyFooter() { const f = document.getElementById("siteFooter"), te = document.getElementById("footerText"), c = (footerNote || "").trim(); f.classList.toggle("hidden", !c); te.textContent = c; }
 
     function updateAdminToolbarUI() {
@@ -716,28 +741,42 @@
       superOnly.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !isSuperAdmin); });
     }
 
-    async function loadFromCloud() {
-      try {
-        setSyncStatus("جاري تحميل البيانات...");
-        const res = await fetch(`${BIN_URL}/latest`, { headers: { "X-Master-Key": MASTER_KEY } });
-        if (!res.ok) throw new Error();
-        const { record = {} } = await res.json();
-        hierarchy = normalizeHierarchy(record.levels || []);
-        localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
-        headerData = { ...DEFAULT_HEADER, ...(record.header || {}) };
-        savedBg = record.bg || '';
-        localStorage.setItem(BG_CACHE_KEY, savedBg);
-        tasks = Array.isArray(record.tasks) ? record.tasks : [];
-        levelAdmins = record.levelAdmins || {}; homeNotice = record.homeNotice || null; footerNote = record.footerNote || '';
-        if (record.countdownConfig) countdownConfig = { ...countdownConfig, ...record.countdownConfig };
-        isInitialLoading = false;
-        applyHeader(); applySavedBg(); applyFooter(); renderView();
-        setSyncStatus("متصل بالسحابة ✓");
-      } catch {
-        if (!hierarchy.length) hierarchy = createBylawHierarchy();
-        isInitialLoading = false;
-        applyHeader(); applySavedBg(); applyFooter(); renderView();
-        setSyncStatus("وضع محلي", true);
+    async function loadFromCloud(retries = 1) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          setSyncStatus(attempt ? "إعادة محاولة..." : "جاري تحميل البيانات...");
+          const res = await fetch(`${BIN_URL}/latest?_=${Date.now()}`, {
+            cache: "no-store",
+            headers: { "X-Master-Key": MASTER_KEY }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const { record = {} } = await res.json();
+          hierarchy = normalizeHierarchy(record.levels || []);
+          localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
+          headerData = { ...DEFAULT_HEADER, ...(record.header || {}) };
+          savedBg = record.bg || '';
+          localStorage.setItem(BG_CACHE_KEY, savedBg);
+          whatsappNumber = String(record.whatsappNumber || whatsappNumber || '').trim();
+          localStorage.setItem(WA_CACHE_KEY, whatsappNumber);
+          tasks = Array.isArray(record.tasks) ? record.tasks : [];
+          levelAdmins = record.levelAdmins || {};
+          homeNotice = record.homeNotice || null;
+          footerNote = record.footerNote || '';
+          if (record.countdownConfig) countdownConfig = { ...countdownConfig, ...record.countdownConfig };
+          isInitialLoading = false;
+          applyHeader(); applySavedBg(); applyFooter(); renderView();
+          setSyncStatus("متصل بالسحابة ✓");
+          return;
+        } catch {
+          if (attempt === retries) {
+            if (!hierarchy.length) hierarchy = createBylawHierarchy();
+            isInitialLoading = false;
+            applyHeader(); applySavedBg(); applyFooter(); renderView();
+            setSyncStatus("وضع محلي", true);
+          } else {
+            await new Promise(r => setTimeout(r, 400));
+          }
+        }
       }
     }
 
@@ -746,11 +785,12 @@
       try {
         const res = await fetch(BIN_URL, {
           method: "PUT", headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY },
-          body: JSON.stringify({ levels: hierarchy, header: headerData, bg: savedBg, tasks, levelAdmins, homeNotice, footerNote, countdownConfig })
+          body: JSON.stringify({ levels: hierarchy, header: headerData, bg: savedBg, whatsappNumber, tasks, levelAdmins, homeNotice, footerNote, countdownConfig })
         });
         if (!res.ok) throw new Error();
         localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
         localStorage.setItem(BG_CACHE_KEY, savedBg);
+        localStorage.setItem(WA_CACHE_KEY, whatsappNumber);
         setSyncStatus("تم الحفظ ✓");
       } catch { setSyncStatus("خطأ في الحفظ!", true); }
     }
@@ -862,8 +902,8 @@
     }
     async function deleteButton(courseId, idx) { const c = getCurrentTerm().courses.find(x => x.id === courseId); c.buttons.splice(idx, 1); renderView(); await saveData(); }
 
-    function openHeaderModal() { if (!isSuperAdmin) return; document.getElementById('editSiteTitle').value = headerData.title || ''; document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || ''; document.getElementById('editSiteBadge').value = headerData.badge || ''; document.getElementById('headerModal').classList.remove('hidden'); }
-    async function saveHeaderSettings() { if (!isSuperAdmin) return; headerData = { title: document.getElementById('editSiteTitle').value.trim() || DEFAULT_HEADER.title, logoUrl: document.getElementById('editSiteLogoUrl').value.trim(), badge: document.getElementById('editSiteBadge').value.trim() || DEFAULT_HEADER.badge }; applyHeader(); closeModal('headerModal'); await saveData(); }
+    function openHeaderModal() { if (!isSuperAdmin) return; document.getElementById('editSiteTitle').value = headerData.title || ''; document.getElementById('editSiteWhatsapp').value = whatsappNumber || ''; document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || ''; document.getElementById('editSiteBadge').value = headerData.badge || ''; document.getElementById('headerModal').classList.remove('hidden'); }
+    async function saveHeaderSettings() { if (!isSuperAdmin) return; headerData = { title: document.getElementById('editSiteTitle').value.trim() || DEFAULT_HEADER.title, logoUrl: document.getElementById('editSiteLogoUrl').value.trim(), badge: document.getElementById('editSiteBadge').value.trim() || DEFAULT_HEADER.badge }; whatsappNumber = String(document.getElementById('editSiteWhatsapp').value || '').replace(/\D/g, ''); localStorage.setItem(WA_CACHE_KEY, whatsappNumber); applyHeader(); closeModal('headerModal'); await saveData(); }
     async function loadBylawData() { if (!isSuperAdmin || !confirm('تحميل اللائحة؟')) return; hierarchy = createBylawHierarchy(); renderView(); await saveData(); }
 
     function renderNavigation() { const b = document.getElementById('breadcrumbBar'), lvl = getCurrentLevel(), term = getCurrentTerm(); let html = `<button onclick="goHome()" class="text-blue-600 dark:text-blue-400 hover:underline">🏠 المستويات</button>`; if (lvl) html += ` / <button onclick="selectLevel('${lvl.id}')" class="hover:underline">${lvl.name}</button>`; if (term) html += ` / <span>${term.name}</span>`; b.innerHTML = html; document.getElementById('backBtnContainer').innerHTML = (lvl || term) ? `<button onclick="goBack()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">← رجوع</button>` : ''; }
