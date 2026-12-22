@@ -166,6 +166,7 @@
           <button id="btnFooterSettings" onclick="openFooterModal()" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-sm font-bold hover:bg-slate-600 shadow transition">📄 الهامش السفلي</button>
           <button id="btnBgSettings" onclick="openBgModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">🖼️ الخلفية</button>
           <button id="btnCountdownSettings" onclick="openCountdownModal()" class="px-3.5 py-2 rounded-xl bg-amber-700 text-white text-sm font-bold hover:bg-amber-800 shadow transition">⏳ إعدادات العداد</button>
+          <button id="btnImportBin" onclick="importFromJsonBin()" class="px-3.5 py-2 rounded-xl bg-cyan-700 text-white text-xs font-bold hover:bg-cyan-800 shadow transition">📥 استيراد من JSONBin</button>
           <button id="btnLoadBylaw" onclick="loadBylawData()" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 shadow transition">📚 تحميل اللائحة</button>
         </div>
       </div>
@@ -478,6 +479,7 @@
 
   <script>
     const ADMIN_PIN = "Omar1omar#";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwG3mxoJgQUG1lGC30KwyjXbsKhe7PyAGEShpB3U0BYw-EvaNQB4fmBP2DaXgHlz1hvUg/exec";
     const BIN_ID = "6b232a1326847e55ce5ee9e9";
     const MASTER_KEY = "$2a$10$NS7KQOu3CwqoDKqWCTpYn.NCSzwbMgl/5SLlNK2eZIo4TrCZyvQN.";
     const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
@@ -739,39 +741,48 @@
 
     function updateAdminToolbarUI() {
       const btn = document.getElementById('adminToggleBtn'), toolbar = document.getElementById('adminToolbar');
-      const superOnly = ['btnAddLevel', 'btnManageAdmins', 'btnHeaderSettings', 'btnFooterSettings', 'btnBgSettings', 'btnCountdownSettings', 'btnLoadBylaw'];
+      const superOnly = ['btnAddLevel', 'btnManageAdmins', 'btnHeaderSettings', 'btnFooterSettings', 'btnBgSettings', 'btnCountdownSettings', 'btnImportBin', 'btnLoadBylaw'];
       if (!isAnyAdmin()) { btn.textContent = 'admin'; toolbar.classList.add('hidden'); return; }
       toolbar.classList.remove('hidden');
       btn.textContent = isSuperAdmin ? 'admin ✓ (عام)' : `ليدر: ${getAdminManagedLevelName()} ✓`;
       superOnly.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !isSuperAdmin); });
     }
 
+    function applyRecordState(record = {}) {
+      if (Array.isArray(record.levels)) {
+        hierarchy = normalizeHierarchy(record.levels);
+        localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
+      } else if (!hierarchy.length) {
+        hierarchy = createBylawHierarchy();
+      }
+      headerData = { ...DEFAULT_HEADER, ...(record.header || {}) };
+      savedBg = record.bg || '';
+      localStorage.setItem(BG_CACHE_KEY, savedBg);
+      whatsappNumber = String(record.whatsappNumber || whatsappNumber || '').trim();
+      localStorage.setItem(WA_CACHE_KEY, whatsappNumber);
+      whatsappMessage = typeof record.whatsappMessage === "string"
+        ? record.whatsappMessage
+        : (whatsappMessage || DEFAULT_WA_MSG);
+      localStorage.setItem(WA_MSG_CACHE_KEY, whatsappMessage);
+      tasks = Array.isArray(record.tasks) ? record.tasks : [];
+      levelAdmins = record.levelAdmins || {};
+      homeNotice = record.homeNotice || null;
+      footerNote = record.footerNote || '';
+      if (record.countdownConfig) countdownConfig = { ...countdownConfig, ...record.countdownConfig };
+    }
+
     async function loadFromCloud(retries = 1) {
       for (let attempt = 0; attempt <= retries; attempt++) {
         try {
           setSyncStatus(attempt ? "إعادة محاولة..." : "جاري تحميل البيانات...");
-          const res = await fetch(`${BIN_URL}/latest?_=${Date.now()}`, {
-            cache: "no-store",
-            headers: { "X-Master-Key": MASTER_KEY }
+          const res = await fetch(`${APPS_SCRIPT_URL}?_=${Date.now()}`, {
+            cache: "no-store"
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const { record = {} } = await res.json();
-          hierarchy = normalizeHierarchy(record.levels || []);
-          localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
-          headerData = { ...DEFAULT_HEADER, ...(record.header || {}) };
-          savedBg = record.bg || '';
-          localStorage.setItem(BG_CACHE_KEY, savedBg);
-          whatsappNumber = String(record.whatsappNumber || whatsappNumber || '').trim();
-          localStorage.setItem(WA_CACHE_KEY, whatsappNumber);
-          whatsappMessage = typeof record.whatsappMessage === "string"
-            ? record.whatsappMessage
-            : (whatsappMessage || DEFAULT_WA_MSG);
-          localStorage.setItem(WA_MSG_CACHE_KEY, whatsappMessage);
-          tasks = Array.isArray(record.tasks) ? record.tasks : [];
-          levelAdmins = record.levelAdmins || {};
-          homeNotice = record.homeNotice || null;
-          footerNote = record.footerNote || '';
-          if (record.countdownConfig) countdownConfig = { ...countdownConfig, ...record.countdownConfig };
+          const data = await res.json();
+          const record = (data && data.record) ? data.record : (data || {});
+          if (!record || !Array.isArray(record.levels)) throw new Error("Empty cloud record");
+          applyRecordState(record);
           isInitialLoading = false;
           applyHeader(); applySavedBg(); applyFooter(); renderView();
           setSyncStatus("متصل بالسحابة ✓");
@@ -791,18 +802,58 @@
 
     async function saveData() {
       setSyncStatus("جاري الحفظ...");
+      const payload = {
+        levels: hierarchy,
+        header: headerData,
+        bg: savedBg,
+        whatsappNumber,
+        whatsappMessage,
+        tasks,
+        levelAdmins,
+        homeNotice,
+        footerNote,
+        countdownConfig
+      };
       try {
-        const res = await fetch(BIN_URL, {
-          method: "PUT", headers: { "Content-Type": "application/json", "X-Master-Key": MASTER_KEY },
-          body: JSON.stringify({ levels: hierarchy, header: headerData, bg: savedBg, whatsappNumber, whatsappMessage, tasks, levelAdmins, homeNotice, footerNote, countdownConfig })
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error();
+        const out = await res.json();
+        if (out && out.ok === false) throw new Error(out.error || "Save failed");
         localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
         localStorage.setItem(BG_CACHE_KEY, savedBg);
         localStorage.setItem(WA_CACHE_KEY, whatsappNumber);
         localStorage.setItem(WA_MSG_CACHE_KEY, whatsappMessage);
         setSyncStatus("تم الحفظ ✓");
-      } catch { setSyncStatus("خطأ في الحفظ!", true); }
+      } catch {
+        setSyncStatus("خطأ في الحفظ!", true);
+      }
+    }
+
+    async function importFromJsonBin() {
+      if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
+      if (!confirm("نقل البيانات الحالية من JSONBin إلى Google Apps Script؟")) return;
+      setSyncStatus("جاري الاستيراد...");
+      try {
+        const res = await fetch(`${BIN_URL}/latest?_=${Date.now()}`, {
+          cache: "no-store",
+          headers: { "X-Master-Key": MASTER_KEY }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const { record = {} } = await res.json();
+        if (!record || !Array.isArray(record.levels)) throw new Error("لا توجد بيانات في JSONBin");
+        applyRecordState(record);
+        isInitialLoading = false;
+        applyHeader(); applySavedBg(); applyFooter(); renderView();
+        await saveData();
+        showInAppToast("تم النقل بنجاح", "تم استيراد بيانات JSONBin وحفظها في Google Apps Script.");
+      } catch (err) {
+        setSyncStatus("فشل الاستيراد", true);
+        alert("تعذر الاستيراد من JSONBin (قد يكون محظوراً من الحماية على هذا الجهاز).");
+      }
     }
 
     function openBgModal() { if (!isSuperAdmin) return alert('صلاحية الأدمن العام فقط.'); document.getElementById('bgModal').classList.remove('hidden'); }
