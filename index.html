@@ -24,6 +24,25 @@
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
 
+  <!-- شاشة قفل وضع الصيانة -->
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 text-white flex items-center justify-center p-6">
+    <div class="max-w-md w-full bg-slate-900 border border-amber-400/50 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+      <div class="text-4xl">🛠️</div>
+      <h2 class="font-extrabold text-xl text-amber-300">الموقع تحت الصيانة</h2>
+      <p id="maintenanceReasonText" class="text-sm text-slate-300 leading-relaxed">
+        بنحدّث بيانات قسم ميكاترونيكس دلوقتي، هنرجع خلال دقائق.
+      </p>
+      <div class="flex flex-wrap justify-center gap-2 pt-2">
+        <button type="button" onclick="toggleAdminMode()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">
+          دخول الأدمن
+        </button>
+        <button id="btnDisableMaintenance" type="button" onclick="setMaintenanceMode(false)" class="hidden px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+          إلغاء وضع الصيانة
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة الفولدرات الفرعية داخل الزرار المجمّع -->
   <div id="subFoldersModal" onclick="closeModal('subFoldersModal')" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
@@ -166,8 +185,9 @@
           <button id="btnFooterSettings" onclick="openFooterModal()" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-sm font-bold hover:bg-slate-600 shadow transition">📄 الهامش السفلي</button>
           <button id="btnBgSettings" onclick="openBgModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 shadow transition">🖼️ الخلفية</button>
           <button id="btnCountdownSettings" onclick="openCountdownModal()" class="px-3.5 py-2 rounded-xl bg-amber-700 text-white text-sm font-bold hover:bg-amber-800 shadow transition">⏳ إعدادات العداد</button>
-          <button id="btnImportBin" onclick="importFromJsonBin()" class="px-3.5 py-2 rounded-xl bg-cyan-700 text-white text-xs font-bold hover:bg-cyan-800 shadow transition">📥 استيراد من JSONBin</button>
-          <button id="btnLoadBylaw" onclick="loadBylawData()" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-700 shadow transition">📚 تحميل اللائحة</button>
+          <button id="btnToggleMaintenance" onclick="toggleMaintenanceFromAdmin()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold hover:bg-amber-400 shadow transition">🛠️ وضع الصيانة</button>
+          <button id="btnSyncCloud" onclick="loadFromCloud(1)" class="px-3.5 py-2 rounded-xl bg-sky-700 text-white text-xs font-bold hover:bg-sky-800 shadow transition">🔄 تحديث من السحابة</button>
+          <button id="btnDangerZone" onclick="openDangerZoneModal()" class="px-3.5 py-2 rounded-xl bg-rose-700 text-white text-xs font-extrabold hover:bg-rose-800 shadow transition">⚠️ المنطقة الخطرة</button>
         </div>
       </div>
     </section>
@@ -186,6 +206,33 @@
   <footer id="siteFooter" class="hidden max-w-5xl w-full mx-auto px-4 py-6 mt-8 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
     <p id="footerText" class="whitespace-pre-line leading-relaxed"></p>
   </footer>
+
+  <!-- نافذة المنطقة الخطرة المجمّعة -->
+  <div id="dangerZoneModal" onclick="closeModal('dangerZoneModal')" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border-2 border-rose-500/60 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-rose-600 dark:text-rose-400">⚠️ المنطقة الخطرة</h3>
+        <button type="button" onclick="closeModal('dangerZoneModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">العمليات دي بتأثر على بيانات الموقع. اكتب باسورد الأدمن العام للتأكيد.</p>
+      <input id="dangerZonePinInput" type="password" placeholder="باسورد الأدمن العام"
+        class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" />
+      <div class="grid grid-cols-1 gap-2.5 text-sm font-extrabold">
+        <button type="button" onclick="runDangerAction('pushBin', pushCloudBackupToJsonBin)"
+          class="w-full py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition">
+          💾 حفظ نسخة احتياطية على JSONBin
+        </button>
+        <button type="button" onclick="runDangerAction('importBin', importFromJsonBin)"
+          class="w-full py-2.5 rounded-xl bg-cyan-700 text-white hover:bg-cyan-800 transition">
+          📥 استيراد من JSONBin
+        </button>
+        <button type="button" onclick="runDangerAction('bylaw', loadBylawData)"
+          class="w-full py-2.5 rounded-xl bg-violet-600 text-white hover:bg-violet-700 transition">
+          📚 تحميل اللائحة
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- نافذة إعدادات العداد التنازلي للفاينل -->
   <div id="countdownModal" onclick="closeModal('countdownModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
@@ -671,6 +718,8 @@
     let headerData = { ...DEFAULT_HEADER }, savedBg = localStorage.getItem(BG_CACHE_KEY) || '', tasks = [], homeNotice = null, footerNote = '', activePopupKey = null;
     let whatsappNumber = localStorage.getItem(WA_CACHE_KEY) || '';
     let whatsappMessage = localStorage.getItem(WA_MSG_CACHE_KEY) || DEFAULT_WA_MSG;
+    let currentCloudRev = 0;
+    let isMaintenanceMode = false;
 
     function initTheme() { const saved = localStorage.getItem(THEME_STORAGE_KEY); document.documentElement.classList.toggle("dark", saved !== "light"); }
     function toggleDarkMode() { const isDark = document.documentElement.classList.toggle("dark"); localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light"); }
@@ -739,13 +788,34 @@
     function applyHeader() { const t = headerData.title || DEFAULT_HEADER.title; document.getElementById('siteTitle').textContent = t; document.title = t; applyWhatsappButton(); }
     function applyFooter() { const f = document.getElementById("siteFooter"), te = document.getElementById("footerText"), c = (footerNote || "").trim(); f.classList.toggle("hidden", !c); te.textContent = c; }
 
+    function applyMaintenanceLock() {
+      const overlay = document.getElementById("maintenanceOverlay");
+      const disableBtn = document.getElementById("btnDisableMaintenance");
+      const adminBtn = document.getElementById("btnToggleMaintenance");
+      if (!overlay) return;
+
+      const shouldLock = Boolean(isMaintenanceMode) && !isSuperAdmin;
+      overlay.classList.toggle("hidden", !shouldLock);
+
+      if (disableBtn) disableBtn.classList.toggle("hidden", !isSuperAdmin || !isMaintenanceMode);
+      if (adminBtn) {
+        adminBtn.textContent = isMaintenanceMode ? "🛠️ الصيانة شغالة (إيقاف)" : "🛠️ وضع الصيانة";
+      }
+    }
+
     function updateAdminToolbarUI() {
       const btn = document.getElementById('adminToggleBtn'), toolbar = document.getElementById('adminToolbar');
-      const superOnly = ['btnAddLevel', 'btnManageAdmins', 'btnHeaderSettings', 'btnFooterSettings', 'btnBgSettings', 'btnCountdownSettings', 'btnImportBin', 'btnLoadBylaw'];
-      if (!isAnyAdmin()) { btn.textContent = 'admin'; toolbar.classList.add('hidden'); return; }
+      const superOnly = ['btnAddLevel', 'btnManageAdmins', 'btnHeaderSettings', 'btnFooterSettings', 'btnBgSettings', 'btnCountdownSettings', 'btnToggleMaintenance', 'btnSyncCloud', 'btnDangerZone'];
+      if (!isAnyAdmin()) {
+        btn.textContent = 'admin';
+        toolbar.classList.add('hidden');
+        applyMaintenanceLock();
+        return;
+      }
       toolbar.classList.remove('hidden');
       btn.textContent = isSuperAdmin ? 'admin ✓ (عام)' : `ليدر: ${getAdminManagedLevelName()} ✓`;
       superOnly.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !isSuperAdmin); });
+      applyMaintenanceLock();
     }
 
     function applyRecordState(record = {}) {
@@ -780,18 +850,20 @@
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
+          if (typeof data.rev === "number") currentCloudRev = data.rev;
+          isMaintenanceMode = Boolean(data && data.maintenance);
           const record = (data && data.record) ? data.record : (data || {});
           if (!record || !Array.isArray(record.levels)) throw new Error("Empty cloud record");
           applyRecordState(record);
           isInitialLoading = false;
-          applyHeader(); applySavedBg(); applyFooter(); renderView();
-          setSyncStatus("متصل بالسحابة ✓");
+          applyHeader(); applySavedBg(); applyFooter(); applyMaintenanceLock(); renderView();
+          setSyncStatus(isMaintenanceMode ? `وضع الصيانة (rev ${currentCloudRev})` : `متصل بالسحابة ✓ (rev ${currentCloudRev})`);
           return;
         } catch {
           if (attempt === retries) {
             if (!hierarchy.length) hierarchy = createBylawHierarchy();
             isInitialLoading = false;
-            applyHeader(); applySavedBg(); applyFooter(); renderView();
+            applyHeader(); applySavedBg(); applyFooter(); applyMaintenanceLock(); renderView();
             setSyncStatus("وضع محلي", true);
           } else {
             await new Promise(r => setTimeout(r, 400));
@@ -818,24 +890,123 @@
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ baseRev: currentCloudRev, record: payload })
         });
         if (!res.ok) throw new Error();
         const out = await res.json();
-        if (out && out.ok === false) throw new Error(out.error || "Save failed");
+        if (out && out.ok === false) {
+          if (out.code === "REV_CONFLICT") {
+            currentCloudRev = Number(out.currentRev || currentCloudRev);
+            alert("في نسخة أحدث على السحابة. هيتم تحديث البيانات الأول عشان مفيش حاجة تضيع.");
+            await loadFromCloud();
+            return;
+          }
+          throw new Error(out.error || "Save failed");
+        }
+        if (typeof out.rev === "number") currentCloudRev = out.rev;
         localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
         localStorage.setItem(BG_CACHE_KEY, savedBg);
         localStorage.setItem(WA_CACHE_KEY, whatsappNumber);
         localStorage.setItem(WA_MSG_CACHE_KEY, whatsappMessage);
-        setSyncStatus("تم الحفظ ✓");
+        setSyncStatus(`تم الحفظ ✓ (rev ${currentCloudRev})`);
       } catch {
         setSyncStatus("خطأ في الحفظ!", true);
       }
     }
 
+    async function setMaintenanceMode(enabled) {
+      if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
+      const msg = enabled
+        ? "تأكيد: قفل الموقع للطلبة وتفعيل وضع الصيانة؟"
+        : "تأكيد: إلغاء وضع الصيانة وفتح الموقع للطلبة؟";
+      if (!confirm(msg)) return;
+
+      setSyncStatus(enabled ? "جاري تفعيل الصيانة..." : "جاري إلغاء الصيانة...");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "setMaintenance",
+            enabled: Boolean(enabled),
+            dangerPass: ADMIN_PIN
+          })
+        });
+        const out = await res.json();
+        if (!out || out.ok === false) throw new Error(out && out.error ? out.error : "Maintenance update failed");
+
+        isMaintenanceMode = Boolean(out.maintenance);
+        applyMaintenanceLock();
+        setSyncStatus(isMaintenanceMode ? "وضع الصيانة مفعل" : `متصل بالسحابة ✓ (rev ${currentCloudRev})`);
+        showInAppToast("تحديث الصيانة", isMaintenanceMode ? "تم قفل الموقع للطلبة." : "تم فتح الموقع للطلبة.");
+      } catch {
+        setSyncStatus("فشل تحديث الصيانة", true);
+        alert("تعذر تغيير وضع الصيانة من السيرفر.");
+      }
+    }
+
+    function toggleMaintenanceFromAdmin() {
+      setMaintenanceMode(!isMaintenanceMode);
+    }
+
+    function openDangerZoneModal() {
+      if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
+      document.getElementById("dangerZonePinInput").value = "";
+      document.getElementById("dangerZoneModal").classList.remove("hidden");
+    }
+
+    async function runDangerAction(type, actionFn) {
+      if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
+      const pin = document.getElementById("dangerZonePinInput").value;
+      if (pin !== ADMIN_PIN) return alert("باسورد الأدمن العام غلط!");
+
+      const labels = {
+        pushBin: "حفظ النسخة الحالية من Google Apps Script على JSONBin",
+        importBin: "استيراد البيانات من JSONBin واستبدال النسخة الحالية",
+        bylaw: "تحميل اللائحة الافتراضية"
+      };
+      if (!confirm(`تأكيد أول: ${labels[type]}؟`)) return;
+      if (!confirm("تأكيد أخير: هل أنت متأكد من المتابعة؟")) return;
+
+      closeModal("dangerZoneModal");
+      await actionFn();
+    }
+
+    async function pushCloudBackupToJsonBin() {
+      setSyncStatus("جاري النسخ لـ JSONBin...");
+      try {
+        const cloudRes = await fetch(`${APPS_SCRIPT_URL}?_=${Date.now()}`, { cache: "no-store" });
+        const cloudJson = await cloudRes.json();
+        const record = (cloudJson && cloudJson.record) ? cloudJson.record : {
+          levels: hierarchy, header: headerData, bg: savedBg, whatsappNumber, whatsappMessage,
+          tasks, levelAdmins, homeNotice, footerNote, countdownConfig
+        };
+
+        const res = await fetch(BIN_URL, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": MASTER_KEY
+          },
+          body: JSON.stringify({
+            ...record,
+            _backupMeta: {
+              backedUpAt: new Date().toISOString(),
+              sourceRev: typeof cloudJson.rev === "number" ? cloudJson.rev : currentCloudRev
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus("تم النسخ لـ JSONBin ✓");
+        showInAppToast("تم الحفظ الاحتياطي", "تم رفع أحدث نسخة من Google Apps Script إلى JSONBin بنجاح.");
+      } catch {
+        setSyncStatus("فشل النسخ لـ JSONBin", true);
+        alert("تعذر حفظ النسخة الاحتياطية على JSONBin.");
+      }
+    }
+
     async function importFromJsonBin() {
       if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
-      if (!confirm("نقل البيانات الحالية من JSONBin إلى Google Apps Script؟")) return;
       setSyncStatus("جاري الاستيراد...");
       try {
         const res = await fetch(`${BIN_URL}/latest?_=${Date.now()}`, {
@@ -847,10 +1018,10 @@
         if (!record || !Array.isArray(record.levels)) throw new Error("لا توجد بيانات في JSONBin");
         applyRecordState(record);
         isInitialLoading = false;
-        applyHeader(); applySavedBg(); applyFooter(); renderView();
+        applyHeader(); applySavedBg(); applyFooter(); applyMaintenanceLock(); renderView();
         await saveData();
         showInAppToast("تم النقل بنجاح", "تم استيراد بيانات JSONBin وحفظها في Google Apps Script.");
-      } catch (err) {
+      } catch {
         setSyncStatus("فشل الاستيراد", true);
         alert("تعذر الاستيراد من JSONBin (قد يكون محظوراً من الحماية على هذا الجهاز).");
       }
@@ -965,7 +1136,7 @@
 
     function openHeaderModal() { if (!isSuperAdmin) return; document.getElementById('editSiteTitle').value = headerData.title || ''; document.getElementById('editSiteWhatsapp').value = whatsappNumber || ''; document.getElementById('editSiteWhatsappMsg').value = whatsappMessage || DEFAULT_WA_MSG; document.getElementById('editSiteLogoUrl').value = headerData.logoUrl || ''; document.getElementById('editSiteBadge').value = headerData.badge || ''; document.getElementById('headerModal').classList.remove('hidden'); }
     async function saveHeaderSettings() { if (!isSuperAdmin) return; headerData = { title: document.getElementById('editSiteTitle').value.trim() || DEFAULT_HEADER.title, logoUrl: document.getElementById('editSiteLogoUrl').value.trim(), badge: document.getElementById('editSiteBadge').value.trim() || DEFAULT_HEADER.badge }; whatsappNumber = String(document.getElementById('editSiteWhatsapp').value || '').replace(/\D/g, ''); whatsappMessage = String(document.getElementById('editSiteWhatsappMsg').value || '').trim(); localStorage.setItem(WA_CACHE_KEY, whatsappNumber); localStorage.setItem(WA_MSG_CACHE_KEY, whatsappMessage); applyHeader(); closeModal('headerModal'); await saveData(); }
-    async function loadBylawData() { if (!isSuperAdmin || !confirm('تحميل اللائحة؟')) return; hierarchy = createBylawHierarchy(); renderView(); await saveData(); }
+    async function loadBylawData() { if (!isSuperAdmin) return; hierarchy = createBylawHierarchy(); renderView(); await saveData(); }
 
     function renderNavigation() { const b = document.getElementById('breadcrumbBar'), lvl = getCurrentLevel(), term = getCurrentTerm(); let html = `<button onclick="goHome()" class="text-blue-600 dark:text-blue-400 hover:underline">🏠 المستويات</button>`; if (lvl) html += ` / <button onclick="selectLevel('${lvl.id}')" class="hover:underline">${lvl.name}</button>`; if (term) html += ` / <span>${term.name}</span>`; b.innerHTML = html; document.getElementById('backBtnContainer').innerHTML = (lvl || term) ? `<button onclick="goBack()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">← رجوع</button>` : ''; }
 
@@ -1046,7 +1217,7 @@
     }, 1000);
 
     initTheme(); loadCachedHierarchy();
-    applyHeader(); applySavedBg(); applyFooter(); renderView(); loadFromCloud();
+    applyHeader(); applySavedBg(); applyFooter(); applyMaintenanceLock(); renderView(); loadFromCloud();
   </script>
 </body>
 </html>
