@@ -77,10 +77,69 @@
     </button>
   </div>
 
+  <!-- نافذة اللائحة والساعات المعتمدة (المستوى الأول والثاني) -->
+  <div id="bylawModal" onclick="closeModal('bylawModal')" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-5">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-lg">🎓</div>
+          <div>
+            <h3 class="font-extrabold text-base sm:text-lg">اللائحة والساعات المعتمدة</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">قسم هندسة الميكاترونيات والأتمتة — جامعة طنطا الأهلية</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('bylawModal')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold shrink-0">إغلاق ✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- تبويب المستوى -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-200 dark:bg-slate-800">
+          <button id="bylawTabL1" type="button" onclick="switchBylawLevel(1)" class="py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 transition">
+            المستوى الأول
+          </button>
+          <button id="bylawTabL2" type="button" onclick="switchBylawLevel(2)" class="py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 transition">
+            المستوى الثاني
+          </button>
+        </div>
+
+        <!-- تبويب الترم -->
+        <div class="flex items-center justify-center gap-2">
+          <button id="bylawTermBtn1" type="button" onclick="switchBylawTerm(1)" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400/50 transition">
+            الترم الأول (خريف)
+          </button>
+          <button id="bylawTermBtn2" type="button" onclick="switchBylawTerm(2)" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent transition">
+            الترم الثاني (ربيع)
+          </button>
+        </div>
+
+        <!-- الجدول -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-right text-xs sm:text-sm">
+            <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-amber-200 font-extrabold">
+              <tr>
+                <th class="px-3.5 py-2.5">المقرر</th>
+                <th class="px-3 py-2.5 text-center">الكود</th>
+                <th class="px-3 py-2.5 text-center">الساعات</th>
+                <th class="px-3 py-2.5 text-center">المتطلب السابق</th>
+              </tr>
+            </thead>
+            <tbody id="bylawTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+
+        <!-- ملخص الساعات -->
+        <div class="rounded-xl bg-amber-500/10 border border-amber-400/40 p-3.5 space-y-1">
+          <div id="bylawTotalHours" class="text-xs sm:text-sm font-extrabold text-amber-700 dark:text-amber-300">إجمالي الساعات: 16 ساعة معتمدة</div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400">💡 يرجى مراجعة المتطلبات السابقة والتسجيل مع المرشد الأكاديمي من الخطة الدراسية المعتمدة.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة جدول امتحانات الفاينل كامل -->
   <div id="finalsScheduleModal" onclick="closeModal('finalsScheduleModal')" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-5">
     <div onclick="event.stopPropagation()" class="bg-slate-900 text-slate-100 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-xl">📅</div>
           <div>
@@ -88,9 +147,9 @@
             <p id="finalsScheduleSub" class="text-[11px] text-slate-400">قسم ميكاترونيكس</p>
           </div>
         </div>
-        <button type="button" onclick="closeModal('finalsScheduleModal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">إغلاق ✕</button>
+        <button type="button" onclick="closeModal('finalsScheduleModal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold shrink-0">إغلاق ✕</button>
       </div>
-      <div class="px-5 pt-3 text-center">
+      <div class="px-5 pt-3 text-center shrink-0">
         <span id="finalsRemainingPill" class="inline-block px-3.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-extrabold text-amber-300"></span>
       </div>
       <div id="finalsScheduleList" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1"></div>
@@ -100,15 +159,18 @@
   <!-- نافذة حاسبة المعدل (GPA) -->
   <div id="gpaModal" onclick="closeModal('gpaModal')" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-5">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-lg">🎓</div>
           <div>
             <h3 class="font-extrabold text-base sm:text-lg">حاسبة المعدل (GPA)</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">حساب المعدل الفصلي والتراكمي</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">حساب المعدل الفصلي والتراكمي (محفوظ تلقائياً)</p>
           </div>
         </div>
-        <button type="button" onclick="closeModal('gpaModal')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold">إغلاق ✕</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="resetGpaCalculator()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold hover:bg-rose-500/25 transition">تفريغ</button>
+          <button type="button" onclick="closeModal('gpaModal')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold">إغلاق ✕</button>
+        </div>
       </div>
 
       <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
@@ -169,33 +231,33 @@
 
   <!-- نافذة آخر 5 تحديثات ومهام -->
   <div id="recentUpdatesModal" onclick="closeModal('recentUpdatesModal')" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
         <h3 class="font-extrabold text-base text-amber-600 dark:text-amber-300">✨ آخر 5 تحديثات ومهام</h3>
         <button type="button" onclick="closeModal('recentUpdatesModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-extrabold">✕</button>
       </div>
-      <div id="recentUpdatesList" class="space-y-2 text-xs sm:text-sm"></div>
+      <div id="recentUpdatesList" class="p-4 space-y-2 text-xs sm:text-sm overflow-y-auto flex-1"></div>
     </div>
   </div>
 
   <!-- نافذة الفولدرات الفرعية داخل الزرار المجمّع -->
   <div id="subFoldersModal" onclick="closeModal('subFoldersModal')" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
         <div>
           <h3 id="subFoldersTitle" class="font-extrabold text-lg text-slate-900 dark:text-slate-100"></h3>
           <p id="subFoldersSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
         </div>
-        <button type="button" onclick="closeModal('subFoldersModal')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold">إغلاق ✕</button>
+        <button type="button" onclick="closeModal('subFoldersModal')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold shrink-0">إغلاق ✕</button>
       </div>
-      <div id="subFoldersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="subFoldersGrid" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto flex-1"></div>
     </div>
   </div>
 
   <!-- عارض المعاينة الداخلي لملفات وفولدرات Google Drive -->
   <div id="driveViewerModal" onclick="closeDriveViewer()" oncontextmenu="return handleDriveContextMenu(event)" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-2 sm:p-5">
     <div id="driveViewerBox" onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl transition-all">
-      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-start justify-between gap-3 bg-slate-50 dark:bg-slate-900">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-start justify-between gap-3 bg-slate-50 dark:bg-slate-900 shrink-0">
         <div class="flex-1 min-w-[200px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2">
           <h3 id="driveViewerTitle" class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-100 whitespace-normal break-words leading-snug">معاينة الملفات</h3>
           <p id="driveViewerSubtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 whitespace-normal break-words leading-relaxed mt-0.5"></p>
@@ -224,7 +286,7 @@
     </div>
   </div>
 
-  <!-- نافذة ملحوظة ديناميكية (تظهر فوق كل النوافذ بما فيها عارض الدرايف) -->
+  <!-- نافذة ملحوظة ديناميكية -->
   <div id="popupNoticeModal" onclick="dismissPopupNotice()" class="hidden fixed inset-0 z-[60] bg-slate-950/75 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-amber-400/60 text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
@@ -264,33 +326,33 @@
 
   <!-- الشريط العلوي -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3">
-        <div id="siteBadge" class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700">
+        <div id="siteBadge" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center shadow overflow-hidden shrink-0 border border-slate-300 dark:border-slate-700">
           <img src="./logo.png.jpg" alt="قسم ميكاترونيكس" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'font-extrabold text-blue-600 text-lg\'>م</span>';" />
         </div>
-        <h1 id="siteTitle" class="font-extrabold text-xl sm:text-2xl leading-tight">قسم ميكاترونيكس</h1>
+        <h1 id="siteTitle" class="font-extrabold text-lg sm:text-2xl leading-tight">قسم ميكاترونيكس</h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <span id="syncStatus" class="hidden sm:inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
           جاري التحميل...
         </span>
 
-        <button type="button" onclick="openGpaModal()" class="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-extrabold hover:bg-amber-500/25 transition">
+        <button type="button" onclick="openGpaModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-extrabold hover:bg-amber-500/25 transition">
           🎓 GPA
         </button>
 
         <a id="whatsappContactBtn" href="#" target="_blank" rel="noopener noreferrer"
-           class="px-3 py-2 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-bold hover:bg-emerald-600/25 transition">
+           class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-bold hover:bg-emerald-600/25 transition">
           💬 واتساب
         </a>
 
-        <button onclick="toggleDarkMode()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+        <button onclick="toggleDarkMode()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           🌓 المظهر
         </button>
 
-        <button id="adminToggleBtn" onclick="toggleAdminMode()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-bold hover:bg-amber-500/25 transition">
+        <button id="adminToggleBtn" onclick="toggleAdminMode()" class="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-bold hover:bg-amber-500/25 transition">
           admin
         </button>
       </div>
@@ -306,13 +368,20 @@
   </div>
 
   <!-- المحتوى الرئيسي -->
-  <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+  <main class="max-w-5xl w-full mx-auto px-4 py-5 sm:py-6 space-y-5 flex-1">
 
-    <!-- شريط التنقل والمسار الحالي + نوتش آخر 5 تحديثات -->
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+    <!-- شريط التنقل والمسار الحالي + نقطة اللائحة للمستوى الأول + نوتش آخر 5 تحديثات -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 shadow-sm">
       <div id="breadcrumbBar" class="flex flex-wrap items-center gap-2 text-sm font-bold"></div>
-      <div class="flex items-center gap-2">
-        <button id="recentUpdatesNotch" type="button" onclick="openRecentUpdatesModal()" class="hidden px-2.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold hover:bg-amber-500/25 transition">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- نقطة صغيرة للائحة والساعات (تظهر داخل المستوى الأول فقط) -->
+        <button id="bylawSmallDotBtn" type="button" onclick="openBylawModal()" title="اللائحة والساعات المعتمدة"
+          class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-300/70 dark:border-slate-700 hover:border-amber-400/70 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition">
+          <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+          <span>اللائحة</span>
+        </button>
+
+        <button id="recentUpdatesNotch" type="button" onclick="openRecentUpdatesModal()" class="hidden px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold hover:bg-amber-500/25 transition">
           ✨ آخر التحديثات (<span id="recentUpdatesCount">0</span>)
         </button>
         <div id="backBtnContainer"></div>
@@ -415,7 +484,7 @@
     </section>
 
     <!-- شريط البحث -->
-    <div id="searchContainer" class="hidden relative">
+    <div id="searchContainer" class="hidden relative scroll-mt-24">
       <input id="searchInput" oninput="renderView()" type="text" placeholder="ابحث باسم المادة أو كودها في هذا الترم..."
         class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
     </div>
@@ -432,7 +501,10 @@
   <!-- نافذة إعدادات بوابة كود الدخول -->
   <div id="accessGateModal" onclick="closeModal('accessGateModal')" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-amber-400/50 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <h3 class="font-extrabold text-lg">🔐 بوابة كود الدخول للموقع</h3>
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">🔐 بوابة كود الدخول للموقع</h3>
+        <button type="button" onclick="closeModal('accessGateModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
         لما تفعّلها، الموقع يتقفل على الطلبة ويطلب الكود. ولما تغيّر الكود، أي جهاز كان داخل بالكود القديم بيتطرد تلقائياً ويطلب منه الكود الجديد.
       </p>
@@ -457,7 +529,10 @@
   <!-- نافذة الشريط التنبيهي العاجل -->
   <div id="urgentBannerModal" onclick="closeModal('urgentBannerModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">📢 شريط التنبيه العاجل</h3>
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">📢 شريط التنبيه العاجل</h3>
+        <button type="button" onclick="closeModal('urgentBannerModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <div class="space-y-3 text-sm">
         <label class="flex items-center gap-2 font-bold cursor-pointer">
           <input id="urgentBannerEnabledInput" type="checkbox" class="w-4 h-4 accent-amber-500" />
@@ -473,17 +548,21 @@
     </div>
   </div>
 
-  <!-- نافذة المنطقة الخطرة المجمّعة (كما هي بباسوردها) -->
+  <!-- نافذة المنطقة الخطرة المجمّعة + تصدير نسخة JSON محلية -->
   <div id="dangerZoneModal" onclick="closeModal('dangerZoneModal')" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border-2 border-rose-500/60 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="font-extrabold text-lg text-rose-600 dark:text-rose-400">⚠️ المنطقة الخطرة</h3>
         <button type="button" onclick="closeModal('dangerZoneModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">العمليات دي بتأثر على بيانات الموقع. اكتب باسورد الأدمن العام للتأكيد.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">العمليات دي بتأثر على بيانات الموقع. اكتب باسورد الأدمن العام للتأكيد (أو نزّل نسخة احتياطية على جهازك الأول).</p>
       <input id="dangerZonePinInput" type="password" placeholder="باسورد الأدمن العام"
         class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" />
       <div class="grid grid-cols-1 gap-2.5 text-sm font-extrabold">
+        <button type="button" onclick="downloadLocalJsonBackup()"
+          class="w-full py-2.5 rounded-xl bg-slate-700 text-amber-300 hover:bg-slate-600 transition">
+          ⬇️ تنزيل نسخة JSON احتياطية على جهازك
+        </button>
         <button type="button" onclick="runDangerAction('pushBin', pushCloudBackupToJsonBin)"
           class="w-full py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition">
           💾 حفظ نسخة احتياطية على JSONBin
@@ -503,7 +582,7 @@
   <!-- نافذة إعدادات العداد وتعديل جدول الفاينل -->
   <div id="countdownModal" onclick="closeModal('countdownModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
         <h3 class="font-extrabold text-lg">⏳ إعدادات العداد وجدول الفاينل</h3>
         <button type="button" onclick="closeModal('countdownModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
       </div>
@@ -534,7 +613,7 @@
           <div id="finalsEditorRows" class="space-y-2.5"></div>
         </div>
       </div>
-      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 shrink-0">
         <button type="button" onclick="closeModal('countdownModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
         <button type="button" onclick="saveCountdownSettings()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-extrabold">حفظ الكل</button>
       </div>
@@ -544,7 +623,10 @@
   <!-- نافذة تغيير خلفية الموقع -->
   <div id="bgModal" onclick="closeModal('bgModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">تغيير خلفية الموقع</h3>
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">تغيير خلفية الموقع</h3>
+        <button type="button" onclick="closeModal('bgModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <div class="grid grid-cols-2 gap-2 text-xs font-bold">
         <button onclick="setSiteBg('')" class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">بدون صورة</button>
         <button onclick="setSiteBg('linear-gradient(135deg, #f59e0b 0%, #78350f 100%)')" class="p-3 rounded-xl border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25">خلفية ذهبية</button>
@@ -570,7 +652,10 @@
   <!-- باقي النوافذ -->
   <div id="noticeEditorModal" onclick="closeModal('noticeEditorModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div><h3 class="font-extrabold text-lg">ملحوظة المكان الحالي</h3><p id="noticeEditorTargetLabel" class="text-xs text-slate-500 mt-1"></p></div>
+      <div class="flex items-start justify-between gap-2">
+        <div><h3 class="font-extrabold text-lg">ملحوظة المكان الحالي</h3><p id="noticeEditorTargetLabel" class="text-xs text-slate-500 mt-1"></p></div>
+        <button type="button" onclick="closeModal('noticeEditorModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <textarea id="noticeEditorInput" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
       <div class="flex items-center justify-between gap-2 pt-2">
         <button type="button" onclick="clearCurrentScopeNotice()" class="px-3.5 py-2 rounded-xl bg-red-600/15 text-red-600 text-xs font-extrabold">حذف الملحوظة</button>
@@ -584,7 +669,10 @@
 
   <div id="footerModal" onclick="closeModal('footerModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">تعديل الهامش السفلي</h3>
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">تعديل الهامش السفلي</h3>
+        <button type="button" onclick="closeModal('footerModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <textarea id="footerInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal('footerModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
@@ -594,10 +682,13 @@
   </div>
 
   <div id="levelAdminsModal" onclick="closeModal('levelAdminsModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
-      <h3 class="font-extrabold text-lg">إدارة أدمن المستويات</h3>
-      <div id="levelAdminsList" class="space-y-3 text-sm"></div>
-      <div class="flex justify-end gap-2 pt-2">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-lg">إدارة أدمن المستويات</h3>
+        <button type="button" onclick="closeModal('levelAdminsModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div id="levelAdminsList" class="p-5 space-y-3 text-sm overflow-y-auto flex-1"></div>
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 shrink-0">
         <button onclick="closeModal('levelAdminsModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
         <button onclick="saveLevelAdmins()" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-bold">حفظ الباسووردات</button>
       </div>
@@ -606,7 +697,10 @@
 
   <div id="taskModal" onclick="closeModal('taskModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 id="taskModalTitle" class="font-extrabold text-lg">إضافة مهمة جديدة</h3>
+      <div class="flex items-center justify-between">
+        <h3 id="taskModalTitle" class="font-extrabold text-lg">إضافة مهمة جديدة</h3>
+        <button type="button" onclick="closeModal('taskModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <input type="hidden" id="editTaskId" />
       <div class="space-y-3 text-sm">
         <div><label class="block font-bold mb-1">عنوان المهمة</label><input id="taskTitleInput" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" /></div>
@@ -621,15 +715,18 @@
   </div>
 
   <div id="levelNoticesModal" onclick="closeModal('levelNoticesModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2"><h3 id="noticesModalTitle" class="font-extrabold text-lg">إشعارات المستوى</h3><button type="button" onclick="closeModal('levelNoticesModal')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">✕</button></div>
-      <div id="noticesModalList" class="space-y-2.5 text-sm"></div>
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0"><h3 id="noticesModalTitle" class="font-extrabold text-lg">إشعارات المستوى</h3><button type="button" onclick="closeModal('levelNoticesModal')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">✕</button></div>
+      <div id="noticesModalList" class="p-5 space-y-2.5 text-sm overflow-y-auto flex-1"></div>
     </div>
   </div>
 
   <div id="broadcastModal" onclick="closeModal('broadcastModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">إرسال إشعار لمستوى محدد</h3>
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">إرسال إشعار لمستوى محدد</h3>
+        <button type="button" onclick="closeModal('broadcastModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <div class="space-y-3 text-sm">
         <select id="broadcastLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
         <textarea id="broadcastMessageInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"></textarea>
@@ -643,7 +740,10 @@
 
   <div id="addLevelModal" onclick="closeModal('addLevelModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">إضافة مستوى جديد</h3>
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">إضافة مستوى جديد</h3>
+        <button type="button" onclick="closeModal('addLevelModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <div class="space-y-3 text-sm">
         <input id="newLevelName" type="text" placeholder="اسم المستوى" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="newLevelSubtitle" type="text" placeholder="وصف مختصر" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
@@ -657,7 +757,10 @@
 
   <div id="addTermModal" onclick="closeModal('addTermModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 class="font-extrabold text-lg">إضافة ترم جديد</h3>
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">إضافة ترم جديد</h3>
+        <button type="button" onclick="closeModal('addTermModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <div class="space-y-3 text-sm">
         <select id="termTargetLevelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
         <input id="newTermName" type="text" placeholder="اسم الترم" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
@@ -671,7 +774,10 @@
 
   <div id="editNodeModal" onclick="closeModal('editNodeModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <h3 id="editNodeModalTitle" class="font-extrabold text-lg">تعديل الاسم</h3>
+      <div class="flex items-center justify-between">
+        <h3 id="editNodeModalTitle" class="font-extrabold text-lg">تعديل الاسم</h3>
+        <button type="button" onclick="closeModal('editNodeModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
       <input type="hidden" id="editNodeType" /><input type="hidden" id="editNodeLevelId" /><input type="hidden" id="editNodeTermId" />
       <div class="space-y-3 text-sm">
         <input id="editNodeName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
@@ -685,28 +791,34 @@
   </div>
 
   <div id="editCourseModal" onclick="closeModal('editCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-      <h3 class="font-extrabold text-lg">تعديل بيانات المادة</h3>
-      <input type="hidden" id="editCourseId" />
-      <div class="space-y-3 text-sm">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-lg">تعديل بيانات المادة</h3>
+        <button type="button" onclick="closeModal('editCourseModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm overflow-y-auto flex-1">
+        <input type="hidden" id="editCourseId" />
         <input id="editCourseName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="editCourseCode" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="editCourseFile" type="file" accept="image/*" onchange="handleFileUpload(event, 'editCourseImg', 600, 0.72)" class="w-full text-xs" />
         <input id="editCourseImg" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
       </div>
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 shrink-0">
         <button onclick="closeModal('editCourseModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
         <button onclick="saveCourseEdit()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ المادة</button>
       </div>
     </div>
   </div>
 
-  <!-- تعديل زرار التقسيمة (مع ملحوظة البوب أب الخاصة بالقائمة) -->
+  <!-- تعديل زرار التقسيمة -->
   <div id="editButtonModal" onclick="closeModal('editButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-      <h3 class="font-extrabold text-lg">تعديل زرار التقسيمة</h3>
-      <input type="hidden" id="editBtnCourseId" /><input type="hidden" id="editBtnIndex" />
-      <div class="space-y-3 text-sm">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-lg">تعديل زرار التقسيمة</h3>
+        <button type="button" onclick="closeModal('editButtonModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm overflow-y-auto flex-1">
+        <input type="hidden" id="editBtnCourseId" /><input type="hidden" id="editBtnIndex" />
         <input id="editBtnLabel" type="text" placeholder="اسم الزرار" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <div>
           <label class="block font-bold mb-1">نوع الزرار</label>
@@ -730,7 +842,7 @@
           <textarea id="editBtnNotice" rows="2" placeholder="مثال: لو في محاضرة ناقصة ابعتلي على الواتس باسمها..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs"></textarea>
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 shrink-0">
         <button onclick="closeModal('editButtonModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
         <button onclick="saveButtonEdit()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">حفظ الزرار</button>
       </div>
@@ -738,9 +850,12 @@
   </div>
 
   <div id="headerModal" onclick="closeModal('headerModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-      <h3 class="font-extrabold text-lg">تعديل العنوان والشعار</h3>
-      <div class="space-y-3 text-sm">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-lg">تعديل العنوان والشعار</h3>
+        <button type="button" onclick="closeModal('headerModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm overflow-y-auto flex-1">
         <input id="editSiteTitle" type="text" placeholder="عنوان الموقع" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="editSiteWhatsapp" type="text" dir="ltr" placeholder="رقم الواتساب (مثال: 201000000000)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono" />
         <textarea id="editSiteWhatsappMsg" rows="2" placeholder="الرسالة الجاهزة للواتساب" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
@@ -748,7 +863,7 @@
         <input id="editSiteLogoUrl" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="editSiteBadge" type="text" maxlength="2" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
       </div>
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 shrink-0">
         <button onclick="closeModal('headerModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
         <button onclick="saveHeaderSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold">حفظ التغييرات</button>
       </div>
@@ -756,9 +871,12 @@
   </div>
 
   <div id="addCourseModal" onclick="closeModal('addCourseModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-      <h3 class="font-extrabold text-lg">إضافة مادة جديدة</h3>
-      <div class="space-y-3 text-sm">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-lg">إضافة مادة جديدة</h3>
+        <button type="button" onclick="closeModal('addCourseModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm overflow-y-auto flex-1">
         <select id="modalLevelSelect" onchange="populateTermSelect()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
         <select id="modalTermSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold"></select>
         <input id="newCourseName" type="text" placeholder="اسم المادة" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
@@ -768,19 +886,22 @@
         <input id="firstBtnLabel" type="text" placeholder="أول زرار (مثال: المحاضرات)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <input id="firstBtnUrl" type="url" placeholder="لينك Google Drive" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
       </div>
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 shrink-0">
         <button onclick="closeModal('addCourseModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
         <button onclick="saveNewCourse()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">حفظ المادة</button>
       </div>
     </div>
   </div>
 
-  <!-- إضافة زرار تقسيمة جديد (مع ملحوظة البوب أب الخاصة بالقائمة) -->
+  <!-- إضافة زرار تقسيمة جديد -->
   <div id="addButtonModal" onclick="closeModal('addButtonModal')" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-      <h3 class="font-extrabold text-lg">إضافة زرار تقسيمة جديد</h3>
-      <input type="hidden" id="targetCourseId" />
-      <div class="space-y-3 text-sm">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-lg">إضافة زرار تقسيمة جديد</h3>
+        <button type="button" onclick="closeModal('addButtonModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm overflow-y-auto flex-1">
+        <input type="hidden" id="targetCourseId" />
         <input id="newBtnLabel" type="text" placeholder="اسم التقسيمة (مثال: المحاضرات)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700" />
         <div>
           <label class="block font-bold mb-1">نوع الزرار</label>
@@ -804,7 +925,7 @@
           <textarea id="newBtnNotice" rows="2" placeholder="مثال: لو في محاضرة ناقصة ابعتلي على الواتس باسمها..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs"></textarea>
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 shrink-0">
         <button onclick="closeModal('addButtonModal')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
         <button onclick="saveNewButton()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">إضافة الزرار</button>
       </div>
@@ -813,6 +934,7 @@
 
   <script>
     const ADMIN_PIN = "Omar1omar#";
+    // تأكد إن الرابط ده هو رابط النشر النشط (آخره /exec) من Google Apps Script
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwG3mxoJgQUG1lGC30KwyjXbsKhe7PyAGEShpB3U0BYw-EvaNQB4fmBP2DaXgHlz1hvUg/exec";
     const BIN_ID = "6b232a1326847e55ce5ee9e9";
     const MASTER_KEY = "$2a$10$NS7KQOu3CwqoDKqWCTpYn.NCSzwbMgl/5SLlNK2eZIo4TrCZyvQN.";
@@ -827,12 +949,55 @@
     const WA_MSG_CACHE_KEY = "mte_whatsapp_msg_v1";
     const GATE_UNLOCK_KEY = "mte_gate_unlock_v1";
     const VISIT_SESSION_KEY = "mte_visit_counted_v1";
+    const GPA_STORAGE_KEY = "mte_gpa_saved_v1";
 
     const IMG_ELEC = "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80";
     const DEFAULT_HEADER = { title: "قسم ميكاترونيكس", badge: "م", logoUrl: "./logo.png.jpg" };
     const DEFAULT_WA_MSG = "مرحباً عمر، عندي ملحوظة بخصوص قسم ميكاترونيكس: ";
 
-    // جدول امتحانات الفاينل الافتراضي (تم تصحيح تاريخ مقاومة المواد لـ 2026-12-30)
+    // بيانات اللائحة والساعات المعتمدة (المستوى الأول والثاني)
+    const BYLAW_PLAN = {
+      1: {
+        1: [
+          { name: "الرياضيات الهندسية (3)", code: "ENG X13", hours: 3, pre: "ENG 012" },
+          { name: "هندسة حرارية", code: "MPE 121", hours: 3, pre: "ENG 042" },
+          { name: "مقاومة المواد وتحليل إجهادات", code: "PDE 111", hours: 3, pre: "—" },
+          { name: "هندسة كهربية", code: "EPE 111", hours: 3, pre: "ENG 042" },
+          { name: "مقدمة إلى البرمجة وتكنولوجيا المعلومات", code: "HUM 131", hours: 2, pre: "—" },
+          { name: "مقرر اختياري جامعة (1)", code: "HUM XE*", hours: 2, pre: "—" }
+        ],
+        2: [
+          { name: "الرياضيات الهندسية (4)", code: "ENG X14", hours: 3, pre: "ENG 012" },
+          { name: "ديناميكا النظم الميكانيكية", code: "MPE 112", hours: 3, pre: "—" },
+          { name: "رسم ميكانيكي باستخدام الحاسوب", code: "PDE 112", hours: 2, pre: "ENG 032" },
+          { name: "نظرية ماكينات", code: "PDE 121", hours: 3, pre: "—" },
+          { name: "إلكترونيات", code: "EEC 111", hours: 3, pre: "—" },
+          { name: "التقارير الفنية", code: "ENG X61", hours: 2, pre: "—" }
+        ]
+      },
+      2: {
+        1: [
+          { name: "مقرر اختياري كلية (1)", code: "ENG XE*", hours: 3, pre: "—" },
+          { name: "مقرر اختياري كلية (3)", code: "ENG XE*", hours: 3, pre: "—" },
+          { name: "أجهزة قياس", code: "MTE 211", hours: 3, pre: "ENG 042" },
+          { name: "ميكانيكا الموائع", code: "MPE 231", hours: 2, pre: "ENG 042" },
+          { name: "آلات كهربية", code: "EPE 211", hours: 3, pre: "EPE 111" },
+          { name: "برمجة الحاسب", code: "AIE 211", hours: 2, pre: "—" }
+        ],
+        2: [
+          { name: "مقرر اختياري كلية (2)", code: "ENG XE*", hours: 3, pre: "—" },
+          { name: "نظم ميكاترونيات", code: "MTE 252", hours: 3, pre: "MTE 211" },
+          { name: "تصميم ماكينات", code: "PDE 221", hours: 3, pre: "PDE 111" },
+          { name: "إلكترونيات القوى", code: "EPE 212", hours: 3, pre: "EPE 211" },
+          { name: "هندسة الحاسب", code: "AIE 212", hours: 2, pre: "—" },
+          { name: "مقرر اختياري تخصص عام", code: "ENG XE*", hours: 2, pre: "—" }
+        ]
+      }
+    };
+    let bylawSelectedLevel = 1;
+    let bylawSelectedTerm = 1;
+
+    // جدول امتحانات الفاينل الافتراضي
     const DEFAULT_FINALS_SCHEDULE = [
       { subject: "هندسة كهربية", room: "قاعات (206 - 207 - 208)", start: "2026-12-23T13:00:00+02:00", end: "2026-12-23T15:00:00+02:00" },
       { subject: "رياضيات هندسية (3)", room: "قاعات (206 - 207 - 208)", start: "2026-12-27T13:00:00+02:00", end: "2026-12-27T15:00:00+02:00" },
@@ -858,8 +1023,8 @@
     let isMaintenanceMode = false;
     let isSavingToCloud = false;
 
-    // إعدادات المميزات الجديدة
-    let allowDriveExternal = false; // إظهار/إخفاء زرار فتح في Google Drive للطلبة
+    // إعدادات المميزات
+    let allowDriveExternal = false;
     let isDriveFullscreen = false;
     let urgentBanner = { enabled: false, text: "" };
     let accessGate = { enabled: false, version: 0, fallbackHash: "" };
@@ -913,13 +1078,67 @@
       }
     });
 
-    // حماية الأدمن من قفل الصفحة أثناء الحفظ
     window.addEventListener("beforeunload", (e) => {
       if (isSavingToCloud) {
         e.preventDefault();
         e.returnValue = "";
       }
     });
+
+    // ===================== نافذة اللائحة والساعات المعتمدة =====================
+    function openBylawModal() {
+      renderBylawTable();
+      openModalWithHistory("bylawModal");
+    }
+
+    function switchBylawLevel(lvl) {
+      bylawSelectedLevel = lvl;
+      document.getElementById("bylawTabL1").className = lvl === 1
+        ? "py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 transition"
+        : "py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 transition";
+      document.getElementById("bylawTabL2").className = lvl === 2
+        ? "py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 transition"
+        : "py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 transition";
+      renderBylawTable();
+    }
+
+    function switchBylawTerm(term) {
+      bylawSelectedTerm = term;
+      document.getElementById("bylawTermBtn1").className = term === 1
+        ? "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400/50 transition"
+        : "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent transition";
+      document.getElementById("bylawTermBtn2").className = term === 2
+        ? "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400/50 transition"
+        : "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent transition";
+      renderBylawTable();
+    }
+
+    function renderBylawTable() {
+      const rows = (BYLAW_PLAN[bylawSelectedLevel] && BYLAW_PLAN[bylawSelectedLevel][bylawSelectedTerm]) || [];
+      const total = rows.reduce((sum, r) => sum + (r.hours || 0), 0);
+      document.getElementById("bylawTableBody").innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+          <td class="px-3.5 py-2.5 font-bold text-slate-800 dark:text-slate-100">${escapeHtml(r.name)}</td>
+          <td class="px-3 py-2.5 text-center font-mono text-xs text-slate-600 dark:text-slate-300">${escapeHtml(r.code)}</td>
+          <td class="px-3 py-2.5 text-center font-extrabold text-amber-600 dark:text-amber-300">${r.hours}</td>
+          <td class="px-3 py-2.5 text-center font-mono text-xs text-slate-500 dark:text-slate-400">${escapeHtml(r.pre)}</td>
+        </tr>`).join("");
+      document.getElementById("bylawTotalHours").textContent = `إجمالي الساعات: ${total} ساعة معتمدة`;
+    }
+
+    function updateBylawSmallDotVisibility() {
+      const dotBtn = document.getElementById("bylawSmallDotBtn");
+      if (!dotBtn) return;
+      const lvl = getCurrentLevel();
+      const isLevelOne = Boolean(lvl && (lvl.id === "level-1" || (lvl.name || "").includes("الأول")));
+      if (isLevelOne) {
+        dotBtn.classList.remove("hidden");
+        dotBtn.classList.add("inline-flex");
+      } else {
+        dotBtn.classList.add("hidden");
+        dotBtn.classList.remove("inline-flex");
+      }
+    }
 
     // دوال الصلاحيات الفعّالة (تراعي وضع المعاينة كطالب)
     function isEffectiveSuperAdmin() { return isSuperAdmin && !previewAsStudent; }
@@ -1062,7 +1281,6 @@
       if (newCode) {
         accessGate.version = Date.now();
         accessGate.fallbackHash = simpleHash(newCode);
-        // حفظ الكود في السيرفر (Code.gs) لو متفعل
         try {
           await fetch(APPS_SCRIPT_URL, {
             method: "POST",
@@ -1105,7 +1323,6 @@
         if (out && typeof out.valid === "boolean") {
           verified = out.valid;
         } else {
-          // fallback مؤقت لحد ما نحدث Code.gs
           verified = accessGate.fallbackHash && simpleHash(code) === accessGate.fallbackHash;
         }
       } catch {
@@ -1125,7 +1342,7 @@
       }
     }
 
-    // عداد الزيارات السري (يتفعل بالكامل مع Code.gs)
+    // عداد الزيارات السري
     function updateVisitorCounterUI() {
       const el = document.getElementById("visitorCounterReadout");
       if (!el) return;
@@ -1366,39 +1583,76 @@
       closeModal("countdownModal"); renderView(); await saveData();
     }
 
-    // ===================== حاسبة الـ GPA =====================
+    // ===================== حاسبة الـ GPA (بالسلم المظبوط + حفظ تلقائي) =====================
     const GPA_GRADES = [
       { label: "A+ (4.0)", val: 4.0 },
-      { label: "A (3.7)", val: 3.7 },
-      { label: "A- (3.4)", val: 3.4 },
-      { label: "B+ (3.2)", val: 3.2 },
+      { label: "A (4.0)", val: 4.0 },
+      { label: "A- (3.7)", val: 3.7 },
+      { label: "B+ (3.3)", val: 3.3 },
       { label: "B (3.0)", val: 3.0 },
-      { label: "B- (2.8)", val: 2.8 },
-      { label: "C+ (2.6)", val: 2.6 },
-      { label: "C (2.4)", val: 2.4 },
-      { label: "C- (2.2)", val: 2.2 },
-      { label: "D+ (2.0)", val: 2.0 },
-      { label: "D (1.5)", val: 1.5 },
+      { label: "B- (2.7)", val: 2.7 },
+      { label: "C+ (2.3)", val: 2.3 },
+      { label: "C (2.0)", val: 2.0 },
+      { label: "C- (1.7)", val: 1.7 },
+      { label: "D+ (1.3)", val: 1.3 },
+      { label: "D (1.0)", val: 1.0 },
       { label: "F (0.0)", val: 0.0 }
     ];
 
     let gpaActiveTab = "term";
 
-    function openGpaModal() {
+    function persistGpaState() {
+      try {
+        const termRows = Array.from(document.querySelectorAll("#gpaTermRows .gpa-sub-row")).map(r => ({
+          gradeIdx: r.querySelector(".gpa-grade-select").selectedIndex,
+          hours: parseInt(r.dataset.hours || "3", 10) || 3
+        }));
+        const cumRows = Array.from(document.querySelectorAll("#gpaCumRows .gpa-cum-row")).map(r => ({
+          val: r.querySelector(".gpa-cum-val").value,
+          hrs: r.querySelector(".gpa-cum-hrs").value
+        }));
+        localStorage.setItem(GPA_STORAGE_KEY, JSON.stringify({ tab: gpaActiveTab, termRows, cumRows }));
+      } catch {}
+    }
+
+    function restoreGpaState() {
       const termWrap = document.getElementById("gpaTermRows");
       const cumWrap = document.getElementById("gpaCumRows");
-      if (!termWrap.children.length) {
-        for (let i = 0; i < 4; i++) addGpaSubjectRow();
+      termWrap.innerHTML = "";
+      cumWrap.innerHTML = "";
+
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(GPA_STORAGE_KEY) || "null"); } catch {}
+
+      if (saved && Array.isArray(saved.termRows) && saved.termRows.length) {
+        saved.termRows.forEach(item => addGpaSubjectRow(item.gradeIdx, item.hours, true));
+      } else {
+        for (let i = 0; i < 4; i++) addGpaSubjectRow(0, 3, true);
       }
-      if (!cumWrap.children.length) {
-        addGpaCumRow(); addGpaCumRow();
+
+      if (saved && Array.isArray(saved.cumRows) && saved.cumRows.length) {
+        saved.cumRows.forEach(item => addGpaCumRow(item.val, item.hrs, true));
+      } else {
+        addGpaCumRow("", "", true);
+        addGpaCumRow("", "", true);
       }
+
+      switchGpaTab(saved && saved.tab === "cum" ? "cum" : "term", true);
+    }
+
+    function resetGpaCalculator() {
+      localStorage.removeItem(GPA_STORAGE_KEY);
       document.getElementById("gpaResultBox").classList.add("hidden");
-      switchGpaTab("term");
+      restoreGpaState();
+    }
+
+    function openGpaModal() {
+      restoreGpaState();
+      document.getElementById("gpaResultBox").classList.add("hidden");
       openModalWithHistory("gpaModal");
     }
 
-    function switchGpaTab(tab) {
+    function switchGpaTab(tab, skipSave = false) {
       gpaActiveTab = tab;
       const isTerm = tab === "term";
       document.getElementById("gpaTermPane").classList.toggle("hidden", !isTerm);
@@ -1410,26 +1664,28 @@
         ? "py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 transition"
         : "py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 transition";
       document.getElementById("gpaResultBox").classList.add("hidden");
+      if (!skipSave) persistGpaState();
     }
 
-    function addGpaSubjectRow() {
+    function addGpaSubjectRow(gradeIdx = 0, hours = 3, skipSave = false) {
       const wrap = document.getElementById("gpaTermRows");
       const num = wrap.children.length + 1;
       const row = document.createElement("div");
       row.className = "gpa-sub-row p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2";
-      row.dataset.hours = "3";
-      const opts = GPA_GRADES.map(g => `<option value="${g.val}">${g.label}</option>`).join('');
+      row.dataset.hours = String(hours || 3);
+      const opts = GPA_GRADES.map((g, idx) => `<option value="${g.val}" ${idx === gradeIdx ? 'selected' : ''}>${g.label}</option>`).join('');
       row.innerHTML = `
         <span class="gpa-sub-label font-extrabold text-xs sm:text-sm text-slate-700 dark:text-slate-200 min-w-[52px]">مادة ${num}</span>
-        <select onkeydown="if(event.key==='Enter') calculateTermGpa()" class="gpa-grade-select px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+        <select onchange="persistGpaState()" onkeydown="if(event.key==='Enter') calculateTermGpa()" class="gpa-grade-select px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">
           ${opts}
         </select>
         <div class="flex items-center gap-1">
           <span class="text-[11px] text-slate-500 dark:text-slate-400 ml-1">الساعات:</span>
-          ${[1, 2, 3].map(h => `<button type="button" onclick="selectGpaRowHours(this, ${h})" class="gpa-hr-btn w-7 h-7 rounded-lg text-xs font-extrabold transition ${h === 3 ? 'bg-amber-500 text-slate-950' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700'}">${h}</button>`).join('')}
+          ${[1, 2, 3].map(h => `<button type="button" onclick="selectGpaRowHours(this, ${h})" class="gpa-hr-btn w-7 h-7 rounded-lg text-xs font-extrabold transition ${h === (hours || 3) ? 'bg-amber-500 text-slate-950' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700'}">${h}</button>`).join('')}
         </div>
         <button type="button" onclick="removeGpaRow(this, 'term')" class="px-2 py-1 rounded-lg bg-red-600/15 text-red-500 text-xs font-extrabold">✕</button>`;
       wrap.appendChild(row);
+      if (!skipSave) persistGpaState();
     }
 
     function selectGpaRowHours(btn, hrs) {
@@ -1441,21 +1697,23 @@
           ? "gpa-hr-btn w-7 h-7 rounded-lg text-xs font-extrabold transition bg-amber-500 text-slate-950"
           : "gpa-hr-btn w-7 h-7 rounded-lg text-xs font-extrabold transition bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700";
       });
+      persistGpaState();
     }
 
-    function addGpaCumRow() {
+    function addGpaCumRow(val = "", hrs = "", skipSave = false) {
       const wrap = document.getElementById("gpaCumRows");
       const num = wrap.children.length + 1;
       const row = document.createElement("div");
       row.className = "gpa-cum-row p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center gap-2";
       row.innerHTML = `
         <span class="gpa-cum-label font-extrabold text-xs sm:text-sm min-w-[54px]">ترم ${num}</span>
-        <input type="number" step="0.01" min="0" max="4" placeholder="GPA (مثال 3.4)" onkeydown="if(event.key==='Enter') calculateCumGpa()"
+        <input type="number" step="0.01" min="0" max="4" value="${escapeAttr(val)}" oninput="persistGpaState()" placeholder="GPA (مثال 3.7)" onkeydown="if(event.key==='Enter') calculateCumGpa()"
           class="gpa-cum-val flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold" />
-        <input type="number" min="1" max="30" placeholder="ساعات (اختياري)" onkeydown="if(event.key==='Enter') calculateCumGpa()"
+        <input type="number" min="1" max="30" value="${escapeAttr(hrs)}" oninput="persistGpaState()" placeholder="ساعات (اختياري)" onkeydown="if(event.key==='Enter') calculateCumGpa()"
           class="gpa-cum-hrs w-28 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold" />
         <button type="button" onclick="removeGpaRow(this, 'cum')" class="px-2 py-1 rounded-lg bg-red-600/15 text-red-500 text-xs font-extrabold">✕</button>`;
       wrap.appendChild(row);
+      if (!skipSave) persistGpaState();
     }
 
     function removeGpaRow(btn, type) {
@@ -1470,6 +1728,7 @@
         btn.closest(".gpa-cum-row").remove();
         Array.from(wrap.children).forEach((r, i) => r.querySelector(".gpa-cum-label").textContent = `ترم ${i + 1}`);
       }
+      persistGpaState();
     }
 
     function showGpaResult(gpa, totalHours, isCum) {
@@ -1489,7 +1748,6 @@
       gradeEl.textContent = gradeText;
       gradeEl.className = `text-sm sm:text-base font-extrabold mt-1 ${gradeCls}`;
 
-      // الملحوظة التحفيزية الـ 4 مستويات
       const noteEl = document.getElementById("gpaMotivationNote");
       if (gpa < 2.0) {
         noteEl.textContent = "شد حيلك شوية، لسه الفرصة في إيدك والترم الجاي تعوّضها وتبقى أحسن 💪";
@@ -1509,6 +1767,7 @@
     }
 
     function calculateTermGpa() {
+      persistGpaState();
       const rows = Array.from(document.querySelectorAll("#gpaTermRows .gpa-sub-row"));
       let totalPoints = 0, totalHours = 0;
       rows.forEach(r => {
@@ -1522,6 +1781,7 @@
     }
 
     function calculateCumGpa() {
+      persistGpaState();
       const rows = Array.from(document.querySelectorAll("#gpaCumRows .gpa-cum-row"));
       let valid = [];
       let anyHours = false;
@@ -1537,7 +1797,7 @@
       if (anyHours) {
         let pts = 0, totH = 0;
         valid.forEach(item => {
-          const h = item.hrs || 18;
+          const h = item.hrs || 16;
           pts += item.val * h;
           totH += h;
         });
@@ -1628,7 +1888,6 @@
       openDriveViewer(null, url, label, subtitle);
     }
 
-    // إظهار ملحوظة بوب أب خاصة بقائمة/زرار مع زر إبلاغ واتساب باسم المادة والقائمة
     function maybeShowButtonPopupNotice(course, btn, btnIndex) {
       const notice = btn && btn.popupNotice;
       if (!notice || !notice.text) return;
@@ -1844,6 +2103,45 @@
       updateVisitorCounterUI();
     }
 
+    function buildCurrentPayload() {
+      return {
+        levels: hierarchy,
+        header: headerData,
+        bg: savedBg,
+        whatsappNumber,
+        whatsappMessage,
+        tasks,
+        levelAdmins,
+        homeNotice,
+        footerNote,
+        countdownConfig,
+        finalsSchedule,
+        allowDriveExternal,
+        urgentBanner,
+        accessGate,
+        recentUpdates
+      };
+    }
+
+    function downloadLocalJsonBackup() {
+      if (!isSuperAdmin) return alert("صلاحية الأدمن العام فقط.");
+      const data = {
+        ...buildCurrentPayload(),
+        _exportedAt: new Date().toISOString(),
+        _rev: currentCloudRev
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mechatronics-backup-rev${currentCloudRev || 0}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showInAppToast("تم التنزيل ✓", "تم تنزيل نسخة JSON احتياطية كاملة على جهازك.");
+    }
+
     function applyRecordState(record = {}) {
       if (Array.isArray(record.levels)) {
         hierarchy = normalizeHierarchy(record.levels);
@@ -1873,30 +2171,35 @@
     }
 
     async function loadFromCloud(retries = 1) {
+      let lastReason = "تعذر الاتصال بالسحابة";
       for (let attempt = 0; attempt <= retries; attempt++) {
         try {
           setSyncStatus(attempt ? "إعادة محاولة..." : "جاري تحميل البيانات...");
           const res = await fetch(`${APPS_SCRIPT_URL}?_=${Date.now()}`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          if (!res.ok) { lastReason = `السيرفر رجّع HTTP ${res.status}`; throw new Error(lastReason); }
           const data = await res.json();
           if (typeof data.rev === "number") currentCloudRev = data.rev;
           isMaintenanceMode = Boolean(data && data.maintenance);
           if (data && data.visits) visitorStats = data.visits;
           const record = (data && data.record) ? data.record : (data || {});
-          if (!record || !Array.isArray(record.levels)) throw new Error("Empty cloud record");
+          if (!record || !Array.isArray(record.levels)) {
+            lastReason = "السحابة متصلة لكن البيانات فيها فاضية (استورد من JSONBin أو احفظ من الأدمن)";
+            throw new Error(lastReason);
+          }
           applyRecordState(record);
           isInitialLoading = false;
           applyHeader(); applySavedBg(); applyFooter(); applyUrgentBanner(); applyMaintenanceLock(); applyAccessGateLock();
           updateDriveExternalBtnUI(); updateVisitorCounterUI(); renderRecentUpdatesNotch(); renderView();
           setSyncStatus(isMaintenanceMode ? `وضع الصيانة (rev ${currentCloudRev})` : `متصل بالسحابة ✓ (rev ${currentCloudRev})`);
           return;
-        } catch {
+        } catch (err) {
           if (attempt === retries) {
             if (!hierarchy.length) hierarchy = createBylawHierarchy();
             isInitialLoading = false;
             applyHeader(); applySavedBg(); applyFooter(); applyUrgentBanner(); applyMaintenanceLock(); applyAccessGateLock();
             updateDriveExternalBtnUI(); renderRecentUpdatesNotch(); renderView();
             setSyncStatus("وضع محلي", true);
+            if (isAnyAdmin()) showInAppToast("تنبيه الاتصال بالسحابة", lastReason || String(err));
           } else {
             await new Promise(r => setTimeout(r, 400));
           }
@@ -1907,40 +2210,26 @@
     async function saveData() {
       isSavingToCloud = true;
       setSyncStatus("جاري الحفظ...");
-      const payload = {
-        levels: hierarchy,
-        header: headerData,
-        bg: savedBg,
-        whatsappNumber,
-        whatsappMessage,
-        tasks,
-        levelAdmins,
-        homeNotice,
-        footerNote,
-        countdownConfig,
-        finalsSchedule,
-        allowDriveExternal,
-        urgentBanner,
-        accessGate,
-        recentUpdates
-      };
+      const payload = buildCurrentPayload();
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ baseRev: currentCloudRev, record: payload })
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error(`HTTP ${res.status} من Apps Script`);
         const out = await res.json();
         if (out && out.ok === false) {
           if (out.code === "REV_CONFLICT") {
-            currentCloudRev = Number(out.currentRev || currentCloudRev);
+            const remoteRev = Number(out.currentRev || currentCloudRev);
+            currentCloudRev = remoteRev;
             isSavingToCloud = false;
-            alert("في نسخة أحدث على السحابة. هيتم تحديث البيانات الأول عشان مفيش حاجة تضيع.");
+            setSyncStatus(`تعارض نسخ (السحابة rev ${remoteRev})`, true);
+            showInAppToast("تعارض في النسخة (REV_CONFLICT)", `في نسخة أحدث على السحابة (rev ${remoteRev}). جاري تحديث البيانات الأول عشان مفيش تعديل يضيع.`);
             await loadFromCloud();
             return;
           }
-          throw new Error(out.error || "Save failed");
+          throw new Error(out.error || "رفض السيرفر الحفظ");
         }
         if (typeof out.rev === "number") currentCloudRev = out.rev;
         localStorage.setItem(CACHE_KEY, JSON.stringify(hierarchy));
@@ -1948,8 +2237,9 @@
         localStorage.setItem(WA_CACHE_KEY, whatsappNumber);
         localStorage.setItem(WA_MSG_CACHE_KEY, whatsappMessage);
         setSyncStatus(`تم الحفظ ✓ (rev ${currentCloudRev})`);
-      } catch {
+      } catch (err) {
         setSyncStatus("خطأ في الحفظ!", true);
+        showInAppToast("فشل الحفظ على السحابة", `السبب: ${err && err.message ? err.message : "تأكد من رابط APPS_SCRIPT_URL والإنترنت."}`);
       } finally {
         isSavingToCloud = false;
       }
@@ -2016,11 +2306,9 @@
       try {
         const cloudRes = await fetch(`${APPS_SCRIPT_URL}?_=${Date.now()}`, { cache: "no-store" });
         const cloudJson = await cloudRes.json();
-        const record = (cloudJson && cloudJson.record) ? cloudJson.record : {
-          levels: hierarchy, header: headerData, bg: savedBg, whatsappNumber, whatsappMessage,
-          tasks, levelAdmins, homeNotice, footerNote, countdownConfig, finalsSchedule,
-          allowDriveExternal, urgentBanner, accessGate, recentUpdates
-        };
+        const record = (cloudJson && cloudJson.record && Array.isArray(cloudJson.record.levels))
+          ? cloudJson.record
+          : buildCurrentPayload();
 
         const res = await fetch(BIN_URL, {
           method: "PUT",
@@ -2035,7 +2323,7 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         setSyncStatus("تم النسخ لـ JSONBin ✓");
-        showInAppToast("تم الحفظ الاحتياطي", "تم رفع أحدث نسخة من Google Apps Script إلى JSONBin بنجاح.");
+        showInAppToast("تم الحفظ الاحتياطي", "تم رفع أحدث نسخة إلى JSONBin بنجاح.");
       } catch {
         setSyncStatus("فشل النسخ لـ JSONBin", true);
         alert("تعذر حفظ النسخة الاحتياطية على JSONBin.");
@@ -2130,7 +2418,6 @@
     async function toggleHideLevel(e, id) { e.stopPropagation(); if (!isSuperAdmin) return; const lvl = hierarchy.find(l => l.id === id); if (lvl) { lvl.hidden = !lvl.hidden; renderView(); await saveData(); } }
     async function toggleLevelSubscription(e, id) { e.stopPropagation(); let subs = getSubscribedLevels(); subs = subs.includes(id) ? subs.filter(x => x !== id) : [...subs, id]; saveSubscribedLevels(subs); markLevelAsSeen(id); renderView(); }
 
-    // إخفاء وإظهار الترم والمادة والزرار
     async function toggleHideTerm(e, levelId, termId) { e.stopPropagation(); if (!canManageLevel(levelId)) return; const term = hierarchy.find(l => l.id === levelId)?.terms.find(t => t.id === termId); if (term) { term.hidden = !term.hidden; renderView(); await saveData(); } }
     async function toggleHideCourse(courseId) { const lvl = getCurrentLevel(); if (!lvl || !canManageLevel(lvl.id)) return; const c = getCurrentTerm()?.courses.find(x => x.id === courseId); if (c) { c.hidden = !c.hidden; renderView(); await saveData(); } }
     async function toggleHideButton(courseId, btnIdx) { const lvl = getCurrentLevel(); if (!lvl || !canManageLevel(lvl.id)) return; const b = getCurrentTerm()?.courses.find(x => x.id === courseId)?.buttons[btnIdx]; if (b) { b.hidden = !b.hidden; renderView(); await saveData(); } }
@@ -2214,7 +2501,15 @@
     async function saveHeaderSettings() { if (!isSuperAdmin) return; headerData = { title: document.getElementById('editSiteTitle').value.trim() || DEFAULT_HEADER.title, logoUrl: document.getElementById('editSiteLogoUrl').value.trim(), badge: document.getElementById('editSiteBadge').value.trim() || DEFAULT_HEADER.badge }; whatsappNumber = String(document.getElementById('editSiteWhatsapp').value || '').replace(/\D/g, ''); whatsappMessage = String(document.getElementById('editSiteWhatsappMsg').value || '').trim(); localStorage.setItem(WA_CACHE_KEY, whatsappNumber); localStorage.setItem(WA_MSG_CACHE_KEY, whatsappMessage); applyHeader(); closeModal('headerModal'); await saveData(); }
     async function loadBylawData() { if (!isSuperAdmin) return; hierarchy = createBylawHierarchy(); renderView(); await saveData(); }
 
-    function renderNavigation() { const b = document.getElementById('breadcrumbBar'), lvl = getCurrentLevel(), term = getCurrentTerm(); let html = `<button onclick="goHome()" class="text-blue-600 dark:text-blue-400 hover:underline">🏠 المستويات</button>`; if (lvl) html += ` / <button onclick="selectLevel('${lvl.id}')" class="hover:underline">${escapeHtml(lvl.name)}</button>`; if (term) html += ` / <span>${escapeHtml(term.name)}</span>`; b.innerHTML = html; document.getElementById('backBtnContainer').innerHTML = (lvl || term) ? `<button onclick="goBack()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">← رجوع</button>` : ''; }
+    function renderNavigation() {
+      const b = document.getElementById('breadcrumbBar'), lvl = getCurrentLevel(), term = getCurrentTerm();
+      let html = `<button onclick="goHome()" class="text-blue-600 dark:text-blue-400 hover:underline">🏠 المستويات</button>`;
+      if (lvl) html += ` / <button onclick="selectLevel('${lvl.id}')" class="hover:underline">${escapeHtml(lvl.name)}</button>`;
+      if (term) html += ` / <span>${escapeHtml(term.name)}</span>`;
+      b.innerHTML = html;
+      document.getElementById('backBtnContainer').innerHTML = (lvl || term) ? `<button onclick="goBack()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">← رجوع</button>` : '';
+      updateBylawSmallDotVisibility();
+    }
 
     function renderTasks() { const sec = document.getElementById('tasksSection'); if (!selectedLevelId || isInitialLoading) return sec.classList.add('hidden'); const list = tasks.filter(t => t.levelId === selectedLevelId); if (!list.length) return sec.classList.add('hidden'); sec.classList.remove('hidden'); document.getElementById('tasksCountBadge').textContent = `${list.length} مهام`; const editable = canManageLevelEffective(selectedLevelId); document.getElementById('tasksList').innerHTML = list.map(t => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-rose-500/20 flex justify-between items-center gap-2"><span class="font-bold text-sm">${escapeHtml(t.title)}</span>${editable ? `<div class="flex gap-1"><button onclick="openTaskModal('${t.id}')" class="px-2 py-1 rounded bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteTask('${t.id}')" class="px-2 py-1 rounded bg-red-600/20 text-xs">🗑️</button></div>` : ''}</div>`).join(''); }
 
