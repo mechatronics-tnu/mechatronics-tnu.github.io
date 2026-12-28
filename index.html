@@ -1,3 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قسم ميكاترونيكس</title>
+  <link rel="icon" type="image/jpeg" href="./logo.png.jpg" />
+  <link rel="apple-touch-icon" href="./logo.png.jpg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
+
+  <!-- شاشة قفل وضع الصيانة -->
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[70] bg-slate-950/95 text-white flex items-center justify-center p-6">
+    <div class="max-w-md w-full bg-slate-900 border border-amber-400/50 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+      <div class="text-4xl">🛠️</div>
+      <h2 class="font-extrabold text-xl text-amber-300">الموقع تحت الصيانة</h2>
+      <p id="maintenanceReasonText" class="text-sm text-slate-300 leading-relaxed">
+        بنحدّث بيانات قسم ميكاترونيكس دلوقتي، هنرجع خلال دقائق.
+      </p>
+      <div class="flex flex-wrap justify-center gap-2 pt-2">
+        <button type="button" onclick="toggleAdminMode()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">
+          دخول الأدمن
+        </button>
+        <button id="btnDisableMaintenance" type="button" onclick="setMaintenanceMode(false)" class="hidden px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+          إلغاء وضع الصيانة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- بوابة الدخول بكود للطلبة (مستقلة عن وضع الصيانة) -->
+  <div id="accessGateOverlay" class="hidden fixed inset-0 z-[65] bg-slate-950/95 text-white flex items-center justify-center p-6">
+    <div class="max-w-md w-full bg-slate-900 border border-amber-400/50 rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+      <div class="text-4xl">🔐</div>
+      <h2 class="font-extrabold text-xl text-amber-300">الدخول بكود القسم</h2>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        الموقع محمي حالياً بكود دخول. اكتب الكود عشان تفتح المحتوى.
+      </p>
+      <div class="space-y-2.5">
+        <input id="accessGateCodeInput" type="password" placeholder="أدخل كود الدخول..."
+          onkeydown="if(event.key==='Enter') submitAccessGateCode()"
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-center font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <p id="accessGateError" class="hidden text-xs font-bold text-rose-400"></p>
+        <button id="accessGateSubmitBtn" type="button" onclick="submitAccessGateCode()"
+          class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 text-sm font-extrabold hover:bg-amber-400 transition">
+          دخول للموقع
+        </button>
+      </div>
+      <div class="pt-2 border-t border-slate-800">
+        <button type="button" onclick="toggleAdminMode()" class="text-xs text-slate-400 hover:text-amber-300 font-bold">
+          دخول الأدمن العام
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط معاينة كطالب العائم -->
+  <div id="studentPreviewBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-amber-500 text-slate-950 px-4 py-2 rounded-full shadow-2xl flex items-center gap-3 border-2 border-slate-950/20">
+    <span class="text-xs sm:text-sm font-extrabold">👁️ وضع المعاينة كطالب</span>
+    <button type="button" onclick="toggleStudentPreview()" class="px-3 py-1 rounded-full bg-slate-950 text-amber-300 text-xs font-extrabold hover:bg-slate-800 transition">
+      العودة للأدمن
+    </button>
+  </div>
+
+  <!-- نافذة اللائحة والساعات المعتمدة (المستوى الأول والثاني) -->
+  <div id="bylawModal" onclick="closeModal('bylawModal')" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-5">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-lg">🎓</div>
+          <div>
+            <h3 class="font-extrabold text-base sm:text-lg">اللائحة والساعات المعتمدة</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">قسم هندسة الميكاترونيات والأتمتة — جامعة طنطا الأهلية</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('bylawModal')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold shrink-0">إغلاق ✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- تبويب المستوى -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-200 dark:bg-slate-800">
+          <button id="bylawTabL1" type="button" onclick="switchBylawLevel(1)" class="py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-500 text-slate-950 transition">
+            المستوى الأول
+          </button>
+          <button id="bylawTabL2" type="button" onclick="switchBylawLevel(2)" class="py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 transition">
+            المستوى الثاني
+          </button>
+        </div>
+
+        <!-- تبويب الترم -->
+        <div class="flex items-center justify-center gap-2">
+          <button id="bylawTermBtn1" type="button" onclick="switchBylawTerm(1)" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400/50 transition">
+            الترم الأول (خريف)
+          </button>
+          <button id="bylawTermBtn2" type="button" onclick="switchBylawTerm(2)" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent transition">
+            الترم الثاني (ربيع)
+          </button>
+        </div>
+
+        <!-- الجدول -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-right text-xs sm:text-sm">
+            <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-amber-200 font-extrabold">
+              <tr>
+                <th class="px-3.5 py-2.5">المقرر</th>
+                <th class="px-3 py-2.5 text-center">الكود</th>
+                <th class="px-3 py-2.5 text-center">الساعات</th>
+                <th class="px-3 py-2.5 text-center">المتطلب السابق</th>
+              </tr>
+            </thead>
             <tbody id="bylawTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
@@ -1257,23 +1382,6 @@
       return getSortedFinals().find(ex => ex.endMs > now) || null;
     }
 
-    function getSameDayOtherExams(activeEx) {
-      if (!activeEx) return [];
-      const now = Date.now();
-      const d1 = new Date(activeEx.startMs);
-      return getSortedFinals().filter(item => {
-        if (item.index === activeEx.index || item.endMs <= now) return false;
-        const d2 = new Date(item.startMs);
-        return d1.getFullYear() === d2.getFullYear() &&
-               d1.getMonth() === d2.getMonth() &&
-               d1.getDate() === d2.getDate();
-      });
-    }
-
-    function formatExamTime(ms) {
-      return new Date(ms).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
-    }
-
     function formatCountdownParts(targetMs) {
       const diff = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
       const pad = n => String(n).padStart(2, '0');
@@ -1344,14 +1452,7 @@
       const ex = getActiveExam(); if (!ex) return null;
       const now = Date.now(), running = now >= ex.startMs, p = formatCountdownParts(running ? ex.endMs : ex.startMs);
       const remainingCount = getSortedFinals().filter(i => i.endMs > now).length;
-      const sameDayOthers = getSameDayOtherExams(ex);
-      const sameDayHtml = sameDayOthers.map(other => `
-        <div class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-[11px] font-extrabold text-amber-900 dark:text-amber-200 leading-snug">
-          📌 نفس اليوم أيضاً: ${escapeHtml(other.subject)} (${formatExamTime(other.startMs)})
-        </div>`).join('');
-      const card = document.createElement('div');
-      card.id = "finalsCountdownCard";
-      card.dataset.examKey = `${ex.index}:${running ? 1 : 0}:${sameDayOthers.map(o => o.index).join(',')}`;
+      const card = document.createElement('div'); card.id = "finalsCountdownCard";
       const titleSize = countdownConfig.size === "sm" ? "text-sm" : countdownConfig.size === "lg" ? "text-xl" : "text-base";
       card.innerHTML = `
         <div class="flex items-center justify-between gap-2">
@@ -1360,10 +1461,9 @@
         </div>
         <div>
           <h3 class="font-extrabold ${titleSize} text-slate-900 dark:text-amber-200">${escapeHtml(ex.subject)}</h3>
-          <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(ex.room)} • ${formatExamTime(ex.startMs)}</p>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(ex.room)}</p>
         </div>
         <div id="finalsTimerReadout" dir="ltr" class="font-mono font-extrabold text-center py-2 px-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 text-amber-900 dark:text-amber-300 border border-amber-400/50 text-xs sm:text-sm">${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s</div>
-        ${sameDayHtml}
         <div class="text-center text-[11px] font-bold text-amber-700 dark:text-amber-300/90">📅 اضغط لعرض الجدول كامل</div>`;
       applyCountdownFloatingPos(card);
       attachCountdownInteractions(card);
@@ -2497,10 +2597,8 @@
       const card = document.getElementById("finalsCountdownCard");
       const ex = getActiveExam();
       if (!ex) { if (card) card.remove(); return; }
+      if (!card) { renderView(); return; }
       const running = Date.now() >= ex.startMs;
-      const sameDayOthers = getSameDayOtherExams(ex);
-      const nextKey = `${ex.index}:${running ? 1 : 0}:${sameDayOthers.map(o => o.index).join(',')}`;
-      if (!card || card.dataset.examKey !== nextKey) { renderView(); return; }
       const p = formatCountdownParts(running ? ex.endMs : ex.startMs);
       const readout = document.getElementById("finalsTimerReadout");
       if (readout) readout.textContent = `${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s`;
