@@ -20,6 +20,7 @@
   </script>
   <style>
     body { font-family: 'Cairo', sans-serif; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
@@ -136,23 +137,72 @@
     </div>
   </div>
 
-  <!-- نافذة جدول امتحانات الفاينل كامل -->
+  <!-- نافذة جدول امتحانات الفاينل كامل + تخصيص موادي -->
   <div id="finalsScheduleModal" onclick="closeModal('finalsScheduleModal')" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-5">
-    <div onclick="event.stopPropagation()" class="bg-slate-900 text-slate-100 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-xl">📅</div>
-          <div>
-            <h3 class="font-extrabold text-base sm:text-lg text-white">جدول امتحانات الفاينل</h3>
-            <p id="finalsScheduleSub" class="text-[11px] text-slate-400">قسم ميكاترونيكس</p>
+    <div onclick="event.stopPropagation()" class="bg-slate-900 text-slate-100 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- الهيدر -->
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-lg shrink-0">📅</div>
+          <div class="min-w-0">
+            <h3 id="finalsModalHeading" class="font-extrabold text-sm sm:text-lg text-white truncate">جدول امتحانات الفاينل</h3>
+            <p id="finalsScheduleSub" class="text-[11px] text-slate-400 truncate">قسم ميكاترونيكس — جامعة طنطا الأهلية</p>
           </div>
         </div>
-        <button type="button" onclick="closeModal('finalsScheduleModal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold shrink-0">إغلاق ✕</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="finalsCustomizeToggleBtn" type="button" onclick="toggleFinalsCustomizeView()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+            ⚙️ تخصيص موادي
+          </button>
+          <button type="button" onclick="closeModal('finalsScheduleModal')" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">✕</button>
+        </div>
       </div>
-      <div class="px-5 pt-3 text-center shrink-0">
-        <span id="finalsRemainingPill" class="inline-block px-3.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-extrabold text-amber-300"></span>
+
+      <!-- شاشة الجدول -->
+      <div id="finalsScheduleView" class="flex flex-col flex-1 min-h-0">
+        <!-- كارت شريط التقدم + التبويبات -->
+        <div class="px-4 sm:px-5 pt-3.5 pb-2 space-y-3 shrink-0">
+          <div class="rounded-2xl bg-slate-800/80 border border-slate-700/80 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div id="finalsProgressLabel" class="text-xs sm:text-sm font-extrabold text-white">تم اجتياز 0 من 0 مواد</div>
+                <div id="finalsRemainingPill" class="text-[11px] text-slate-400 mt-0.5"></div>
+              </div>
+              <div id="finalsProgressPct" class="text-lg sm:text-xl font-extrabold text-amber-400 font-mono">0%</div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden border border-slate-700/60">
+              <div id="finalsProgressBar" class="h-full rounded-full bg-gradient-to-l from-amber-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- تبويب موادي / الكل -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-800 border border-slate-700/60">
+            <button id="finalsTabMineBtn" type="button" onclick="switchFinalsTab('mine')" class="py-1.5 rounded-lg text-xs font-extrabold transition">
+              موادي
+            </button>
+            <button id="finalsTabAllBtn" type="button" onclick="switchFinalsTab('all')" class="py-1.5 rounded-lg text-xs font-extrabold transition">
+              الكل
+            </button>
+          </div>
+        </div>
+
+        <!-- قائمة الأيام والامتحانات -->
+        <div id="finalsScheduleList" class="px-4 sm:px-5 pb-4 pt-1 space-y-3 overflow-y-auto flex-1"></div>
       </div>
-      <div id="finalsScheduleList" class="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1"></div>
+
+      <!-- شاشة اختيار المواد المسجلة -->
+      <div id="finalsCustomizeView" class="hidden flex flex-col flex-1 min-h-0">
+        <div class="px-4 sm:px-5 pt-3.5 pb-2 flex items-center justify-between gap-2 shrink-0">
+          <p class="text-xs text-slate-300">علّم على المواد اللي مسجلها الترم ده عشان الجدول والعداد يظبطوا عليها:</p>
+          <button type="button" onclick="selectAllFinalsSubjects()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-extrabold shrink-0">تحديد الكل</button>
+        </div>
+        <div id="finalsCustomizeList" class="px-4 sm:px-5 py-2 space-y-2 overflow-y-auto flex-1"></div>
+        <div class="px-4 sm:px-5 py-3 border-t border-slate-800 flex items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleFinalsCustomizeView(false)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">رجوع</button>
+          <button id="finalsSaveCustomBtn" type="button" onclick="saveMyFinalsAndClose()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
+            ✓ حفظ جدولي
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -951,6 +1001,7 @@
     const GATE_UNLOCK_KEY = "mte_gate_unlock_v1";
     const VISIT_SESSION_KEY = "mte_visit_counted_v1";
     const GPA_STORAGE_KEY = "mte_gpa_saved_v1";
+    const MY_FINALS_STORAGE_KEY = "mte_my_finals_v1";
 
     const IMG_ELEC = "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=800&q=80";
     const DEFAULT_HEADER = { title: "قسم ميكاترونيكس", badge: "م", logoUrl: "./logo.png.jpg" };
@@ -1369,7 +1420,11 @@
       } catch {}
     }
 
-    // ===================== عداد وجدول الفاينل =====================
+    // ===================== عداد وجدول الفاينل + تخصيص موادي =====================
+    let finalsActiveTab = "all";
+    let finalsCustomizeMode = false;
+    let finalsTempSelected = new Set();
+
     function getSortedFinals() {
       return (finalsSchedule || [])
         .map((ex, index) => ({ ...ex, index, startMs: new Date(ex.start).getTime(), endMs: new Date(ex.end).getTime() }))
@@ -1377,9 +1432,54 @@
         .sort((a, b) => a.startMs - b.startMs);
     }
 
-    function getActiveExam() {
+    function getMyFinalsSelection() {
+      try {
+        const raw = localStorage.getItem(MY_FINALS_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch { return null; }
+    }
+
+    function isMyFinalsCustomized() {
+      const sel = getMyFinalsSelection();
+      return Array.isArray(sel) && sel.length > 0;
+    }
+
+    function getEffectiveFinalsList(mode = "auto") {
+      const all = getSortedFinals();
+      if (mode === "all") return all;
+      const sel = getMyFinalsSelection();
+      if (Array.isArray(sel) && sel.length > 0) {
+        const set = new Set(sel);
+        const filtered = all.filter(ex => set.has(ex.subject));
+        if (filtered.length > 0) return filtered;
+      }
+      return all;
+    }
+
+    function getActiveExam(list = null) {
       const now = Date.now();
-      return getSortedFinals().find(ex => ex.endMs > now) || null;
+      const src = list || getEffectiveFinalsList("auto");
+      return src.find(ex => ex.endMs > now) || null;
+    }
+
+    function getSameDayOtherExams(activeEx, list = null) {
+      if (!activeEx) return [];
+      const now = Date.now();
+      const d1 = new Date(activeEx.startMs);
+      const src = list || getEffectiveFinalsList("auto");
+      return src.filter(item => {
+        if (item.index === activeEx.index || item.endMs <= now) return false;
+        const d2 = new Date(item.startMs);
+        return d1.getFullYear() === d2.getFullYear() &&
+               d1.getMonth() === d2.getMonth() &&
+               d1.getDate() === d2.getDate();
+      });
+    }
+
+    function formatExamTime(ms) {
+      return new Date(ms).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
     }
 
     function formatCountdownParts(targetMs) {
@@ -1395,12 +1495,12 @@
         card.style.left = `${Math.min(90, Math.max(10, Number(countdownConfig.x)))}%`;
         card.style.top = `${Math.min(90, Math.max(10, Number(countdownConfig.y)))}%`;
         card.style.transform = "translate(-50%, -50%)";
-        card.style.width = countdownConfig.size === "sm" ? "240px" : countdownConfig.size === "lg" ? "360px" : "300px";
-        card.style.padding = countdownConfig.size === "sm" ? "12px" : countdownConfig.size === "lg" ? "24px" : "18px";
+        card.style.width = countdownConfig.size === "sm" ? "260px" : countdownConfig.size === "lg" ? "420px" : "340px";
+        card.style.padding = countdownConfig.size === "sm" ? "12px" : countdownConfig.size === "lg" ? "20px" : "16px";
       } else {
         card.style.left = ""; card.style.top = ""; card.style.transform = ""; card.style.width = ""; card.style.padding = "";
-        const padCls = countdownConfig.size === "sm" ? "p-3.5" : countdownConfig.size === "lg" ? "p-7" : "p-5";
-        card.className = `bg-amber-500/15 dark:bg-amber-500/15 border-2 border-amber-400/70 hover:border-amber-300 rounded-2xl ${padCls} shadow-lg flex flex-col justify-between gap-3 select-none transition`;
+        const padCls = countdownConfig.size === "sm" ? "p-3" : countdownConfig.size === "lg" ? "p-5" : "p-4";
+        card.className = `sm:col-span-2 lg:col-span-2 bg-amber-500/15 dark:bg-amber-500/15 border-2 border-amber-400/70 hover:border-amber-300 rounded-2xl ${padCls} shadow-lg backdrop-blur-sm flex flex-col justify-between gap-2.5 select-none transition`;
       }
       card.style.cursor = isEffectiveSuperAdmin() ? "grab" : "pointer";
       card.style.touchAction = isEffectiveSuperAdmin() ? "none" : "auto";
@@ -1449,74 +1549,236 @@
 
     function buildFinalsCountdownCard() {
       if (!countdownConfig.enabled || isInitialLoading) return null;
-      const ex = getActiveExam(); if (!ex) return null;
+      const effList = getEffectiveFinalsList("auto");
+      const ex = getActiveExam(effList); if (!ex) return null;
       const now = Date.now(), running = now >= ex.startMs, p = formatCountdownParts(running ? ex.endMs : ex.startMs);
-      const remainingCount = getSortedFinals().filter(i => i.endMs > now).length;
-      const card = document.createElement('div'); card.id = "finalsCountdownCard";
+      const remainingCount = effList.filter(i => i.endMs > now).length;
+      const sameDayOthers = getSameDayOtherExams(ex, effList);
+      const sameDayHtml = sameDayOthers.map(other => `
+        <div class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-[11px] font-extrabold text-amber-900 dark:text-amber-200 leading-snug">
+          📌 نفس اليوم أيضاً: ${escapeHtml(other.subject)} (${formatExamTime(other.startMs)})
+        </div>`).join('');
+      const customized = isMyFinalsCustomized();
+      const bottomNote = customized
+        ? `📅 مخصص لموادك (${effList.length}) • اضغط لعرض الجدول كامل`
+        : `📅 اضغط لعرض الجدول كامل`;
+      const card = document.createElement('div');
+      card.id = "finalsCountdownCard";
+      card.dataset.examKey = `${ex.index}:${running ? 1 : 0}:${sameDayOthers.map(o => o.index).join(',')}:${customized ? effList.length : 'all'}`;
       const titleSize = countdownConfig.size === "sm" ? "text-sm" : countdownConfig.size === "lg" ? "text-xl" : "text-base";
       card.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[11px] font-extrabold">⏳ ${running ? 'جاري الآن' : 'القادم'}</span>
           <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300">${remainingCount} مواد متبقية</span>
         </div>
-        <div>
-          <h3 class="font-extrabold ${titleSize} text-slate-900 dark:text-amber-200">${escapeHtml(ex.subject)}</h3>
-          <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(ex.room)}</p>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div class="min-w-0">
+            <h3 class="font-extrabold ${titleSize} text-slate-900 dark:text-amber-200 leading-snug">${escapeHtml(ex.subject)}</h3>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(ex.room)} • ${formatExamTime(ex.startMs)}</p>
+          </div>
+          <div id="finalsTimerReadout" dir="ltr" class="font-mono font-extrabold text-center py-2 px-3.5 rounded-xl bg-white/85 dark:bg-slate-900/85 text-amber-900 dark:text-amber-300 border border-amber-400/50 text-xs sm:text-sm shrink-0">${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s</div>
         </div>
-        <div id="finalsTimerReadout" dir="ltr" class="font-mono font-extrabold text-center py-2 px-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 text-amber-900 dark:text-amber-300 border border-amber-400/50 text-xs sm:text-sm">${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s</div>
-        <div class="text-center text-[11px] font-bold text-amber-700 dark:text-amber-300/90">📅 اضغط لعرض الجدول كامل</div>`;
+        ${sameDayHtml}
+        <div class="text-center text-[11px] font-bold text-amber-700 dark:text-amber-300/90">${bottomNote}</div>`;
       applyCountdownFloatingPos(card);
       attachCountdownInteractions(card);
       return card;
     }
 
     function openFinalsScheduleModal() {
-      const sorted = getSortedFinals();
-      const now = Date.now();
-      const active = sorted.find(e => e.endMs > now) || null;
-      const remaining = sorted.filter(e => e.endMs > now).length;
+      finalsCustomizeMode = false;
+      finalsActiveTab = isMyFinalsCustomized() ? "mine" : "all";
+      updateFinalsModalViewMode();
+      renderFinalsScheduleBody();
+      openModalWithHistory("finalsScheduleModal");
+    }
 
+    function switchFinalsTab(tab) {
+      if (tab === "mine" && !isMyFinalsCustomized()) {
+        toggleFinalsCustomizeView(true);
+        return;
+      }
+      finalsActiveTab = tab;
+      renderFinalsScheduleBody();
+    }
+
+    function updateFinalsModalViewMode() {
+      document.getElementById("finalsScheduleView").classList.toggle("hidden", finalsCustomizeMode);
+      document.getElementById("finalsCustomizeView").classList.toggle("hidden", !finalsCustomizeMode);
+      document.getElementById("finalsModalHeading").textContent = finalsCustomizeMode ? "اختيار موادي المسجلة" : "جدول امتحانات الفاينل";
+      const btn = document.getElementById("finalsCustomizeToggleBtn");
+      if (btn) btn.textContent = finalsCustomizeMode ? "← الجدول" : "⚙️ تخصيص موادي";
+    }
+
+    function toggleFinalsCustomizeView(forceVal = null) {
+      finalsCustomizeMode = forceVal !== null ? Boolean(forceVal) : !finalsCustomizeMode;
+      if (finalsCustomizeMode) {
+        const all = getSortedFinals();
+        const saved = getMyFinalsSelection();
+        finalsTempSelected = new Set(Array.isArray(saved) && saved.length ? saved : all.map(x => x.subject));
+        renderFinalsCustomizeList();
+      } else {
+        renderFinalsScheduleBody();
+      }
+      updateFinalsModalViewMode();
+    }
+
+    function renderFinalsCustomizeList() {
+      const all = getSortedFinals();
+      const now = Date.now();
+      const wrap = document.getElementById("finalsCustomizeList");
+      wrap.innerHTML = all.map(ex => {
+        const checked = finalsTempSelected.has(ex.subject);
+        const isDone = ex.endMs <= now;
+        return `
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl cursor-pointer border transition ${checked ? 'bg-amber-500/15 border-amber-400/60' : 'bg-slate-800/70 border-slate-700/70 hover:border-slate-600'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleFinalsSubjectCheck('${escapeAttr(ex.subject)}')" class="w-4 h-4 accent-amber-500 shrink-0" />
+              <div class="min-w-0">
+                <div class="font-extrabold text-xs sm:text-sm text-white truncate">${escapeHtml(ex.subject)}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${new Date(ex.startMs).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' })} • ${formatExamTime(ex.startMs)}</div>
+              </div>
+            </div>
+            ${isDone ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold shrink-0">تم الاجتياز</span>' : ''}
+          </label>`;
+      }).join('');
+      const saveBtn = document.getElementById("finalsSaveCustomBtn");
+      if (saveBtn) saveBtn.textContent = `✓ حفظ جدولي (${finalsTempSelected.size} مواد)`;
+    }
+
+    function toggleFinalsSubjectCheck(subject) {
+      if (finalsTempSelected.has(subject)) finalsTempSelected.delete(subject);
+      else finalsTempSelected.add(subject);
+      renderFinalsCustomizeList();
+    }
+
+    function selectAllFinalsSubjects() {
+      const all = getSortedFinals();
+      finalsTempSelected = new Set(all.map(x => x.subject));
+      renderFinalsCustomizeList();
+    }
+
+    function saveMyFinalsAndClose() {
+      const all = getSortedFinals();
+      if (finalsTempSelected.size === 0) {
+        return alert("اختر مادة واحدة على الأقل.");
+      }
+      if (finalsTempSelected.size >= all.length) {
+        localStorage.removeItem(MY_FINALS_STORAGE_KEY);
+        finalsActiveTab = "all";
+      } else {
+        localStorage.setItem(MY_FINALS_STORAGE_KEY, JSON.stringify(Array.from(finalsTempSelected)));
+        finalsActiveTab = "mine";
+      }
+      finalsCustomizeMode = false;
+      updateFinalsModalViewMode();
+      renderFinalsScheduleBody();
+      renderView();
+    }
+
+    function renderFinalsScheduleBody() {
+      const allSorted = getSortedFinals();
+      const mineList = getEffectiveFinalsList("mine");
+      const customized = isMyFinalsCustomized();
+      const list = finalsActiveTab === "mine" ? mineList : allSorted;
+      const now = Date.now();
+      const active = list.find(e => e.endMs > now) || null;
+      const doneCount = list.filter(e => e.endMs <= now).length;
+      const remaining = list.length - doneCount;
+      const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+
+      // تحديث التبويبات
+      const tabMine = document.getElementById("finalsTabMineBtn");
+      const tabAll = document.getElementById("finalsTabAllBtn");
+      tabMine.textContent = customized ? `موادي (${mineList.length})` : `موادي (تخصيص)`;
+      tabAll.textContent = `الكل (${allSorted.length})`;
+      tabMine.className = finalsActiveTab === "mine"
+        ? "py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition"
+        : "py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition";
+      tabAll.className = finalsActiveTab === "all"
+        ? "py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 transition"
+        : "py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition";
+
+      // تحديث شريط التقدم
+      document.getElementById("finalsProgressLabel").textContent = `تم اجتياز ${doneCount} من ${list.length} مواد`;
+      document.getElementById("finalsProgressPct").textContent = `${pct}%`;
+      document.getElementById("finalsProgressBar").style.width = `${pct}%`;
       document.getElementById("finalsRemainingPill").textContent = remaining > 0
-        ? `${remaining} مواد متبقية • إجمالي ${sorted.length} مواد`
+        ? `متبقي ${remaining} امتحانات`
         : `انتهت جميع الامتحانات 🎉`;
 
-      const formatDay = ms => new Date(ms).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'long' });
-      const formatTime = ms => new Date(ms).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+      // تجميع حسب اليوم
+      const dayGroups = [];
+      const dayMap = new Map();
+      list.forEach(ex => {
+        const d = new Date(ex.startMs);
+        const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        if (!dayMap.has(key)) {
+          const grp = {
+            key,
+            label: d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }),
+            exams: []
+          };
+          dayMap.set(key, grp);
+          dayGroups.push(grp);
+        }
+        dayMap.get(key).exams.push(ex);
+      });
 
-      document.getElementById("finalsScheduleList").innerHTML = sorted.map(ex => {
-        const isDone = ex.endMs <= now;
-        const isCurrent = active && ex.index === active.index;
-        const isRunning = isCurrent && now >= ex.startMs;
+      document.getElementById("finalsScheduleList").innerHTML = dayGroups.map(grp => {
+        const allDone = grp.exams.every(e => e.endMs <= now);
+        const hasCurrent = active && grp.exams.some(e => e.index === active.index);
+        const multiCount = grp.exams.length;
 
-        let cardCls = "bg-slate-800/70 border-slate-700";
-        let badgeHtml = `<span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-[11px] font-extrabold shrink-0">قريباً</span>`;
-        let titleCls = "text-white";
-
-        if (isDone) {
-          cardCls = "bg-slate-800/35 border-slate-800 opacity-60";
-          badgeHtml = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold shrink-0">✓ انتهى</span>`;
-          titleCls = "line-through text-slate-400";
-        } else if (isCurrent) {
-          cardCls = "bg-amber-500/15 border-2 border-amber-400 shadow-lg shadow-amber-500/10";
-          const daysLeft = Math.max(0, Math.ceil((ex.startMs - now) / 86400000));
-          badgeHtml = `<span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-extrabold shrink-0">⏳ ${isRunning ? 'جاري الآن' : (daysLeft === 0 ? 'اليوم' : `القادم (${daysLeft} يوم)`)}</span>`;
-          titleCls = "text-amber-200";
+        let wrapCls = "bg-slate-800/70 border-slate-700/80";
+        let headerCls = "bg-slate-800/90 text-slate-200 border-slate-700/80";
+        if (allDone) {
+          wrapCls = "bg-slate-800/35 border-slate-800 opacity-65";
+          headerCls = "bg-slate-900/60 text-slate-400 border-slate-800";
+        } else if (hasCurrent) {
+          wrapCls = "bg-amber-500/10 border-2 border-amber-400 shadow-lg shadow-amber-500/10";
+          headerCls = "bg-amber-500/15 text-amber-200 border-amber-400/40";
         }
 
+        const multiBadge = multiCount >= 2
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold shrink-0">📌 ${multiCount === 2 ? 'مادتين نفس اليوم' : `${multiCount} مواد نفس اليوم`}</span>`
+          : '';
+
+        const rowsHtml = grp.exams.map(ex => {
+          const isDone = ex.endMs <= now;
+          const isCurrent = active && ex.index === active.index;
+          const isRunning = isCurrent && now >= ex.startMs;
+
+          let badgeHtml = `<span class="px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 text-[10px] font-extrabold shrink-0">قريباً</span>`;
+          let titleCls = "text-white";
+          if (isDone) {
+            badgeHtml = `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold shrink-0">✓ انتهى</span>`;
+            titleCls = "line-through text-slate-400";
+          } else if (isCurrent) {
+            const daysLeft = Math.max(0, Math.ceil((ex.startMs - now) / 86400000));
+            badgeHtml = `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold shrink-0">⏳ ${isRunning ? 'جاري الآن' : (daysLeft === 0 ? 'اليوم' : `بعد ${daysLeft} يوم`)}</span>`;
+            titleCls = "text-amber-200";
+          }
+
+          return `
+            <div class="p-3 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <h4 class="font-extrabold text-xs sm:text-sm ${titleCls}">${escapeHtml(ex.subject)}</h4>
+                <p class="text-[11px] text-slate-300 mt-1">🕒 ${formatExamTime(ex.startMs)} - ${formatExamTime(ex.endMs)} &nbsp;|&nbsp; 📍 ${escapeHtml(ex.room)}</p>
+              </div>
+              ${badgeHtml}
+            </div>`;
+        }).join('<div class="border-t border-slate-700/50 mx-3"></div>');
+
         return `
-          <div class="rounded-xl p-3.5 border ${cardCls} flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <h4 class="font-extrabold text-sm sm:text-base ${titleCls}">${escapeHtml(ex.subject)}</h4>
-              <p class="text-[11px] sm:text-xs text-slate-300 mt-1">
-                📅 ${formatDay(ex.startMs)} &nbsp;|&nbsp; 🕒 ${formatTime(ex.startMs)} - ${formatTime(ex.endMs)}
-              </p>
-              <p class="text-[11px] text-slate-400 mt-0.5">📍 ${escapeHtml(ex.room)}</p>
+          <div class="rounded-2xl border overflow-hidden ${wrapCls}">
+            <div class="px-3.5 py-2 border-b flex items-center justify-between gap-2 ${headerCls}">
+              <span class="text-xs font-extrabold">📅 ${escapeHtml(grp.label)}</span>
+              ${multiBadge}
             </div>
-            ${badgeHtml}
+            <div>${rowsHtml}</div>
           </div>`;
       }).join('');
-
-      openModalWithHistory("finalsScheduleModal");
     }
 
     function toLocalInputVal(isoStr) {
@@ -2526,15 +2788,15 @@
 
       if (!lvl) {
         searchWrap.classList.add('hidden');
-        grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5";
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start";
         const subs = getSubscribedLevels(), seen = getSeenSignatures();
         const levels = isEffectiveSuperAdmin() ? hierarchy : hierarchy.filter(l => !l.hidden || (!previewAsStudent && l.id === adminLevelId));
         levels.forEach(l => {
           const isSub = subs.includes(l.id), hasNew = isSub && seen[l.id] && seen[l.id] !== getLevelSignature(l);
           const visibleTermsCount = (l.terms || []).filter(t => !t.hidden || canManageLevelEffective(l.id)).length;
           const card = document.createElement('div'); card.onclick = () => selectLevel(l.id);
-          card.className = `cursor-pointer bg-white dark:bg-slate-900 hover:border-blue-500 rounded-2xl p-5 shadow border ${l.hidden ? 'border-dashed border-amber-500 opacity-75' : 'border-slate-200 dark:border-slate-800'} transition flex flex-col justify-between gap-3`;
-          card.innerHTML = `<div><div class="flex items-center justify-between gap-1 mb-2 flex-wrap"><span class="px-2.5 py-0.5 rounded bg-blue-600/15 text-blue-500 text-xs font-extrabold">${visibleTermsCount} ترم</span>${hasNew ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold">جديد</span>` : ''}${isEffectiveSuperAdmin() ? `<div class="flex gap-1"><button onclick="toggleHideLevel(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] font-bold">${l.hidden ? 'إظهار' : 'إخفاء'}</button><button onclick="openEditLevelModal(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-[10px]">✏️</button><button onclick="deleteLevel(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-red-600/20 text-[10px]">🗑️</button></div>` : ''}</div><h3 class="font-extrabold text-lg">${escapeHtml(l.name)}</h3><p class="text-xs text-slate-500 mt-1">${escapeHtml(l.subtitle || '')}</p></div><div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between gap-1 text-xs font-bold"><button onclick="openLevelNoticesModal(event,'${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">الإشعارات (${(l.notices || []).length})</button><button onclick="toggleLevelSubscription(event,'${l.id}')" class="px-2.5 py-1 rounded-lg ${isSub ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800'}">${isSub ? 'مفعّلة ✓' : 'تفعيل'}</button></div>`;
+          card.className = `cursor-pointer bg-blue-500/15 dark:bg-blue-500/15 hover:border-blue-300 rounded-2xl p-4 shadow-lg border-2 ${l.hidden ? 'border-dashed border-amber-500 opacity-75' : 'border-blue-400/70'} backdrop-blur-sm transition flex flex-col justify-between gap-3`;
+          card.innerHTML = `<div><div class="flex items-center justify-between gap-1 mb-2 flex-wrap"><span class="px-2.5 py-0.5 rounded-lg bg-blue-500/25 text-blue-900 dark:text-blue-200 border border-blue-400/40 text-xs font-extrabold">${visibleTermsCount} ترم</span>${hasNew ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold">جديد</span>` : ''}${isEffectiveSuperAdmin() ? `<div class="flex gap-1"><button onclick="toggleHideLevel(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] font-bold">${l.hidden ? 'إظهار' : 'إخفاء'}</button><button onclick="openEditLevelModal(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-[10px]">✏️</button><button onclick="deleteLevel(event,'${l.id}')" class="px-1.5 py-0.5 rounded bg-red-600/20 text-[10px]">🗑️</button></div>` : ''}</div><h3 class="font-extrabold text-lg text-slate-900 dark:text-blue-100">${escapeHtml(l.name)}</h3><p class="text-xs text-slate-700 dark:text-blue-200/80 mt-1">${escapeHtml(l.subtitle || '')}</p></div><div class="pt-3 border-t border-blue-400/30 flex justify-between gap-1 text-xs font-bold"><button onclick="openLevelNoticesModal(event,'${l.id}')" class="px-2.5 py-1 rounded-lg bg-white/75 dark:bg-slate-900/75 border border-blue-400/40 text-slate-800 dark:text-blue-100">الإشعارات (${(l.notices || []).length})</button><button onclick="toggleLevelSubscription(event,'${l.id}')" class="px-2.5 py-1 rounded-lg ${isSub ? 'bg-amber-500 text-slate-950' : 'bg-white/75 dark:bg-slate-900/75 border border-blue-400/40 text-slate-800 dark:text-blue-100'}">${isSub ? 'مفعّلة ✓' : 'تفعيل'}</button></div>`;
           grid.appendChild(card);
         });
         const countdownCard = buildFinalsCountdownCard();
@@ -2547,12 +2809,12 @@
 
       const editable = canManageLevelEffective(lvl.id);
       if (!term) {
-        searchWrap.classList.add('hidden'); grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5";
+        searchWrap.classList.add('hidden'); grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5 items-start";
         const visibleTerms = (lvl.terms || []).filter(t => !t.hidden || editable);
         visibleTerms.forEach(t => {
           const card = document.createElement('div'); card.onclick = () => selectTerm(t.id);
-          card.className = `cursor-pointer bg-white dark:bg-slate-900 hover:border-emerald-500 rounded-2xl p-6 shadow border ${t.hidden ? 'border-dashed border-amber-500 opacity-75' : 'border-slate-200 dark:border-slate-800'} transition`;
-          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="text-xs font-extrabold text-emerald-500">${escapeHtml(lvl.name)} ${t.hidden ? '(مخفي)' : ''}</span>${editable ? `<div class="flex gap-1"><button onclick="toggleHideTerm(event,'${lvl.id}','${t.id}')" class="px-2 py-0.5 rounded bg-amber-500/20 text-[11px] font-bold">${t.hidden ? 'إظهار' : 'إخفاء'}</button><button onclick="openEditTermModal(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteTerm(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-red-600/20 text-xs">🗑️</button></div>` : ''}</div><h3 class="font-extrabold text-xl">${escapeHtml(t.name)}</h3>`;
+          card.className = `cursor-pointer bg-emerald-500/15 dark:bg-emerald-500/15 hover:border-emerald-300 rounded-2xl p-5 shadow-lg border-2 ${t.hidden ? 'border-dashed border-amber-500 opacity-75' : 'border-emerald-400/70'} backdrop-blur-sm transition`;
+          card.innerHTML = `<div class="flex justify-between items-center mb-2.5 gap-2"><span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 border border-emerald-400/40 text-xs font-extrabold">${escapeHtml(lvl.name)} ${t.hidden ? '(مخفي)' : ''}</span>${editable ? `<div class="flex gap-1"><button onclick="toggleHideTerm(event,'${lvl.id}','${t.id}')" class="px-2 py-0.5 rounded bg-amber-500/20 text-[11px] font-bold">${t.hidden ? 'إظهار' : 'إخفاء'}</button><button onclick="openEditTermModal(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-emerald-600/20 text-xs">✏️</button><button onclick="deleteTerm(event,'${lvl.id}','${t.id}')" class="px-1.5 py-0.5 rounded bg-red-600/20 text-xs">🗑️</button></div>` : ''}</div><h3 class="font-extrabold text-xl text-slate-900 dark:text-emerald-100">${escapeHtml(t.name)}</h3>`;
           grid.appendChild(card);
         });
         maybeShowScopePopupNotice(); return;
@@ -2595,10 +2857,14 @@
     setInterval(() => {
       if (selectedLevelId || isInitialLoading || !countdownConfig.enabled) return;
       const card = document.getElementById("finalsCountdownCard");
-      const ex = getActiveExam();
+      const effList = getEffectiveFinalsList("auto");
+      const ex = getActiveExam(effList);
       if (!ex) { if (card) card.remove(); return; }
-      if (!card) { renderView(); return; }
       const running = Date.now() >= ex.startMs;
+      const sameDayOthers = getSameDayOtherExams(ex, effList);
+      const customized = isMyFinalsCustomized();
+      const nextKey = `${ex.index}:${running ? 1 : 0}:${sameDayOthers.map(o => o.index).join(',')}:${customized ? effList.length : 'all'}`;
+      if (!card || card.dataset.examKey !== nextKey) { renderView(); return; }
       const p = formatCountdownParts(running ? ex.endMs : ex.startMs);
       const readout = document.getElementById("finalsTimerReadout");
       if (readout) readout.textContent = `${p.d}d : ${p.h}h : ${p.m}m : ${p.s}s`;
